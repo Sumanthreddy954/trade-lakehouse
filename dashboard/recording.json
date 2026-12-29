@@ -1,0 +1,2016 @@
+{
+"note": "Synthetic trades, recorded from Kafka with `lakehouse live record`. Times are milliseconds after the first message.",
+"length": 72000,
+"planted": [
+[
+"T000001",
+"missing",
+"front_office"
+],
+[
+"T000003",
+"late",
+"back_office"
+],
+[
+"T000005",
+"duplicate",
+"back_office"
+],
+[
+"T000007",
+"conflicting_duplicate",
+"back_office"
+],
+[
+"T000009",
+"late",
+"front_office"
+],
+[
+"T000009",
+"mismatched",
+""
+],
+[
+"T000011",
+"mismatched",
+""
+],
+[
+"T000013",
+"mismatched",
+""
+],
+[
+"T000015",
+"mismatched",
+""
+],
+[
+"T000017",
+"mismatched",
+""
+],
+[
+"T000019",
+"mismatched",
+""
+],
+[
+"T000027",
+"missing",
+"back_office"
+],
+[
+"T000029",
+"late",
+"front_office"
+],
+[
+"T000031",
+"duplicate",
+"front_office"
+],
+[
+"T000033",
+"conflicting_duplicate",
+"front_office"
+],
+[
+"T000035",
+"late",
+"back_office"
+],
+[
+"T000035",
+"mismatched",
+""
+],
+[
+"T000037",
+"mismatched",
+""
+],
+[
+"T000039",
+"mismatched",
+""
+],
+[
+"T000041",
+"mismatched",
+""
+],
+[
+"T000043",
+"mismatched",
+""
+],
+[
+"T000045",
+"mismatched",
+""
+],
+[
+"T000053",
+"missing",
+"back_office"
+],
+[
+"T000055",
+"late",
+"back_office"
+],
+[
+"T000057",
+"duplicate",
+"front_office"
+],
+[
+"T000059",
+"conflicting_duplicate",
+"back_office"
+],
+[
+"T000061",
+"late",
+"back_office"
+],
+[
+"T000061",
+"mismatched",
+""
+],
+[
+"T000063",
+"mismatched",
+""
+],
+[
+"T000065",
+"mismatched",
+""
+],
+[
+"T000067",
+"mismatched",
+""
+],
+[
+"T000069",
+"mismatched",
+""
+],
+[
+"T000071",
+"mismatched",
+""
+],
+[
+"T000079",
+"missing",
+"back_office"
+],
+[
+"T000081",
+"late",
+"front_office"
+],
+[
+"T000083",
+"duplicate",
+"back_office"
+],
+[
+"T000085",
+"conflicting_duplicate",
+"back_office"
+],
+[
+"T000087",
+"late",
+"back_office"
+],
+[
+"T000087",
+"mismatched",
+""
+],
+[
+"T000089",
+"mismatched",
+""
+],
+[
+"T000091",
+"mismatched",
+""
+],
+[
+"T000093",
+"mismatched",
+""
+],
+[
+"T000095",
+"mismatched",
+""
+],
+[
+"T000097",
+"mismatched",
+""
+],
+[
+"T000105",
+"missing",
+"front_office"
+],
+[
+"T000107",
+"late",
+"back_office"
+],
+[
+"T000109",
+"duplicate",
+"front_office"
+],
+[
+"T000111",
+"conflicting_duplicate",
+"back_office"
+],
+[
+"T000113",
+"late",
+"front_office"
+],
+[
+"T000113",
+"mismatched",
+""
+],
+[
+"T000115",
+"mismatched",
+""
+],
+[
+"T000117",
+"mismatched",
+""
+],
+[
+"T000119",
+"mismatched",
+""
+]
+],
+"messages": [
+[
+"back_office",
+0,
+0,
+0,
+"{\"trade_id\": \"T000001\", \"price\": \"103.3021\", \"notional\": \"2315304.19\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+1,
+502,
+"{\"trade_id\": \"T000006\", \"price\": \"106.2269\", \"notional\": \"2221464.87\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+2,
+890,
+"{\"trade_id\": \"T000010\", \"price\": \"104.6296\", \"notional\": \"6162819.16\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+3,
+1591,
+"{\"trade_id\": \"T000017\", \"price\": \"96.0806\", \"notional\": \"7080768.98\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+4,
+1692,
+"{\"trade_id\": \"T000018\", \"price\": \"90.1073\", \"notional\": \"1574188.35\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+0,
+5,
+1797,
+"{\"trade_id\": \"T000019\", \"price\": \"106.1898\", \"notional\": \"7042648.80\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+0,
+6,
+2698,
+"{\"trade_id\": \"T000028\", \"price\": \"109.3953\", \"notional\": \"8635647.99\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+0,
+7,
+2749,
+"{\"trade_id\": \"T000020\", \"price\": \"92.7141\", \"notional\": \"5180311.91\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+0,
+8,
+2787,
+"{\"trade_id\": \"T000029\", \"price\": \"90.7323\", \"notional\": \"8493785.93\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+9,
+3295,
+"{\"trade_id\": \"T000034\", \"price\": \"94.4565\", \"notional\": \"1374064.13\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+10,
+3983,
+"{\"trade_id\": \"T000011\", \"price\": \"92.720525\", \"notional\": \"1014979.33\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+0,
+11,
+4195,
+"{\"trade_id\": \"T000043\", \"price\": \"101.8579\", \"notional\": \"5466285.15\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+0,
+12,
+5824,
+"{\"trade_id\": \"T000038\", \"price\": \"109.3966\", \"notional\": \"3808727.00\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+13,
+6003,
+"{\"trade_id\": \"T000050\", \"price\": \"92.9582\", \"notional\": \"8474983.88\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+14,
+6186,
+"{\"trade_id\": \"T000063\", \"price\": \"94.1296\", \"notional\": \"2898759.67\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+15,
+7031,
+"{\"trade_id\": \"T000064\", \"price\": \"98.4812\", \"notional\": \"2634724.29\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+0,
+16,
+7191,
+"{\"trade_id\": \"T000073\", \"price\": \"96.9614\", \"notional\": \"2530991.41\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+17,
+7191,
+"{\"trade_id\": \"cut off"
+],
+[
+"back_office",
+0,
+18,
+7424,
+"{\"trade_id\": \"T000070\", \"price\": \"108.6433\", \"notional\": \"7342533.15\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+0,
+19,
+9081,
+"{\"trade_id\": \"T000092\", \"price\": \"103.1230\", \"notional\": \"8726921.24\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+20,
+9292,
+"{\"trade_id\": \"T000091\", \"price\": \"97.8862\", \"notional\": \"5198127.47\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+21,
+9748,
+"{\"trade_id\": \"T000074\", \"price\": \"102.5569\", \"notional\": \"7351135.97\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+22,
+10396,
+"{\"trade_id\": \"T000100\", \"price\": \"107.8801\", \"notional\": \"1179201.88\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+0,
+23,
+10470,
+"{\"trade_id\": \"T000106\", \"price\": \"107.4943\", \"notional\": \"4566127.09\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+24,
+10722,
+"{\"trade_id\": \"T000089\", \"price\": \"107.963849\", \"notional\": \"3083138.43\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+25,
+11464,
+"{\"trade_id\": \"T000116\", \"price\": \"91.2912\", \"notional\": \"7582633.89\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+26,
+11787,
+"{\"trade_id\": \"T000119\", \"price\": \"109.5896\", \"notional\": \"684865.38\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+27,
+12575,
+"{\"trade_id\": \"T000111\", \"price\": \"105.6271\", \"notional\": \"1533758.58\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+28,
+12584,
+"{\"trade_id\": \"T000111\", \"price\": \"106.683371\", \"notional\": \"1533758.58\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+29,
+13154,
+"{\"trade_id\": \"T000104\", \"price\": \"102.4598\", \"notional\": \"5660863.91\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+0,
+30,
+50348,
+"{\"trade_id\": \"T000055\", \"price\": \"100.9513\", \"notional\": \"2886122.12\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+0,
+31,
+50950,
+"{\"trade_id\": \"T000061\", \"price\": \"92.772439\", \"notional\": \"6725700.11\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+0,
+32,
+53553,
+"{\"trade_id\": \"T000087\", \"price\": \"95.926467\", \"notional\": \"8311996.14\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+0,
+1105,
+"{\"trade_id\": \"T000012\", \"price\": \"106.9640\", \"notional\": \"6215650.36\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+1,
+1289,
+"{\"trade_id\": \"T000014\", \"price\": \"109.3557\", \"notional\": \"2668744.00\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+1,
+2,
+1383,
+"{\"trade_id\": \"T000015\", \"price\": \"100.5288\", \"notional\": \"5909566.12\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+3,
+2278,
+"{\"trade_id\": \"T000000\", \"price\": \"93.9544\", \"notional\": \"4249384.99\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+4,
+2684,
+"{\"trade_id\": \"T000002\", \"price\": \"92.3779\", \"notional\": \"5926824.83\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+1,
+5,
+2989,
+"{\"trade_id\": \"T000031\", \"price\": \"102.3228\", \"notional\": \"2122116.39\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+1,
+6,
+3231,
+"{\"trade_id\": \"T000025\", \"price\": \"109.657682610\", \"notional\": \"3689024.32\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+1,
+7,
+3312,
+"{\"trade_id\": \"T000030\", \"price\": \"99.0251\", \"notional\": \"4812070.58\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+8,
+3612,
+"{\"trade_id\": \"T000036\", \"price\": \"103.8040\", \"notional\": \"8057654.45\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+1,
+9,
+3894,
+"{\"trade_id\": \"T000040\", \"price\": \"106.2293\", \"notional\": \"7796703.47\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+10,
+4090,
+"{\"trade_id\": \"T000042\", \"price\": \"104.7253\", \"notional\": \"309206.24\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+11,
+4295,
+"{\"trade_id\": \"T000044\", \"price\": \"100.9218\", \"notional\": \"1315905.80\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+1,
+12,
+4359,
+"{\"trade_id\": \"T000039\", \"price\": \"90.4903\", \"notional\": \"4735805.25\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+13,
+4595,
+"{\"trade_id\": \"T000022\", \"price\": \"104.0671\", \"notional\": \"1099465.35\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+1,
+14,
+4612,
+"{\"trade_id\": \"T000026\", \"price\": \"99.4831\", \"notional\": \"1584132.74\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+15,
+5312,
+"{\"trade_id\": \"T000052\", \"price\": \"103.4947\", \"notional\": \"6136716.35\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+16,
+5499,
+"{\"trade_id\": \"T000056\", \"price\": \"91.3206\", \"notional\": \"1955040.03\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+17,
+5581,
+"{\"trade_id\": \"T000057\", \"price\": \"103.1095\", \"notional\": \"7227233.00\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+18,
+6096,
+"{\"trade_id\": \"T000062\", \"price\": \"103.2629\", \"notional\": \"7209903.80\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+19,
+6117,
+"{\"trade_id\": \"T000046\", \"price\": \"93.7481\", \"notional\": \"2727724.68\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+20,
+6377,
+"{\"trade_id\": \"T000065\", \"price\": \"98.7905\", \"notional\": \"4107684.51\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+1,
+21,
+7994,
+"{\"trade_id\": \"T000081\", \"price\": \"100.3305\", \"notional\": \"276657.41\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+22,
+8088,
+"{\"trade_id\": \"T000082\", \"price\": \"109.0626\", \"notional\": \"1520832.24\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+23,
+8490,
+"{\"trade_id\": \"T000086\", \"price\": \"107.3533\", \"notional\": \"3076855.65\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+1,
+24,
+8787,
+"{\"trade_id\": \"T000078\", \"price\": \"102.3979\", \"notional\": \"197952.68\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+1,
+25,
+8853,
+"{\"trade_id\": \"T000077\", \"price\": \"97.490174265\", \"notional\": \"4999279.44\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+26,
+8882,
+"{\"trade_id\": \"T000066\", \"price\": \"90.1297\", \"notional\": \"985512.69\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+27,
+9276,
+"{\"trade_id\": \"T000094\", \"price\": \"92.3879\", \"notional\": \"3438326.06\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+28,
+9392,
+"{\"trade_id\": \"T000095\", \"price\": \"100.0358\", \"notional\": \"4454041.00\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+29,
+9584,
+"{\"trade_id\": \"T000097\", \"price\": \"100.0810\", \"notional\": \"4302359.53\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+1,
+30,
+9874,
+"{\"trade_id\": \"T000084\", \"price\": \"109.3962\", \"notional\": \"3122057.71\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+1,
+31,
+9977,
+"{\"trade_id\": \"T000101\", \"price\": \"104.9260\", \"notional\": \"413638.15\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+1,
+32,
+10089,
+"{\"trade_id\": \"T000102\", \"price\": \"92.6068\", \"notional\": \"765397.87\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+1,
+33,
+10582,
+"{\"trade_id\": \"T000093\", \"price\": \"93.6594\", \"notional\": \"5891799.90\", \"currency\": \"JPY\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+34,
+10582,
+"{\"trade_id\": \"T000096\", \"price\": \"97.2749\", \"notional\": \"6176292.75\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+35,
+10674,
+"{\"trade_id\": \"T000108\", \"price\": \"91.7677\", \"notional\": \"2213517.82\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+1,
+36,
+10779,
+"{\"trade_id\": \"T000109\", \"price\": \"95.8049\", \"notional\": \"2855651.57\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+37,
+10881,
+"{\"trade_id\": \"T000110\", \"price\": \"100.9321\", \"notional\": \"7153542.67\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+1,
+38,
+11100,
+"{\"trade_id\": \"T000083\", \"price\": \"90.0456\", \"notional\": \"3494803.13\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+39,
+11100,
+"{\"trade_id\": \"T000083\", \"price\": \"90.0456\", \"notional\": \"3494803.13\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+40,
+11376,
+"{\"trade_id\": \"T000115\", \"price\": \"101.0148\", \"notional\": \"1338307.53\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+41,
+11582,
+"{\"trade_id\": \"T000117\", \"price\": \"99.5485\", \"notional\": \"7926911.10\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+42,
+11595,
+"{\"trade_id\": \"T000114\", \"price\": \"101.5981\", \"notional\": \"1827425.57\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+1,
+43,
+22331,
+"{\"trade_id\": \"T000075\", \"price\": \"98.6972\", \"notional\": \"2736662.99\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+2,
+0,
+285,
+"{\"trade_id\": \"T000004\", \"price\": \"97.5919\", \"notional\": \"4510471.20\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+2,
+1,
+681,
+"{\"trade_id\": \"T000008\", \"price\": \"103.7677\", \"notional\": \"5326271.37\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+2,
+2,
+800,
+"{\"trade_id\": \"T000009\", \"price\": \"100.9608\", \"notional\": \"1781267.09\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+3,
+2188,
+"{\"trade_id\": \"T000023\", \"price\": \"93.8941\", \"notional\": \"6821920.97\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+4,
+2204,
+"{\"trade_id\": \"T000016\", \"price\": \"99.4049\", \"notional\": \"7340682.97\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+5,
+2294,
+"{\"trade_id\": \"T000024\", \"price\": \"102.7944\", \"notional\": \"5013523.73\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+2,
+6,
+2358,
+"{\"trade_id\": \"T000013\", \"price\": \"99.3182\", \"notional\": \"1814405.71\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+7,
+2715,
+"{\"trade_id\": \"T000005\", \"price\": \"104.9737\", \"notional\": \"6870281.13\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+8,
+2715,
+"{\"trade_id\": \"T000005\", \"price\": \"104.9737\", \"notional\": \"6870281.13\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+9,
+2937,
+"{\"trade_id\": \"T000007\", \"price\": \"99.4786\", \"notional\": \"3228723.63\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+10,
+2937,
+"{\"trade_id\": \"T000007\", \"price\": \"100.473386\", \"notional\": \"3228723.63\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+11,
+3184,
+"{\"trade_id\": \"T000033\", \"price\": \"106.6682\", \"notional\": \"3580376.30\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+12,
+3584,
+"{\"trade_id\": \"T000037\", \"price\": \"95.5778\", \"notional\": \"3155705.48\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+2,
+13,
+3816,
+"{\"trade_id\": \"T000032\", \"price\": \"106.8593\", \"notional\": \"920302.02\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+2,
+14,
+4312,
+"{\"trade_id\": \"T000021\", \"price\": \"94.2546\", \"notional\": \"1190346.22\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+15,
+4587,
+"{\"trade_id\": \"T000047\", \"price\": \"94.2675\", \"notional\": \"7180801.88\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+16,
+4587,
+"{\"trade_id\": \"cut off"
+],
+[
+"back_office",
+2,
+17,
+4687,
+"{\"trade_id\": \"T000048\", \"price\": \"95.1313\", \"notional\": \"3839122.21\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+18,
+4783,
+"{\"trade_id\": \"T000049\", \"price\": \"102.0237\", \"notional\": \"4739382.80\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+19,
+4978,
+"{\"trade_id\": \"T000051\", \"price\": \"94.7592\", \"notional\": \"2913892.84\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+2,
+20,
+5297,
+"{\"trade_id\": \"T000054\", \"price\": \"95.8302\", \"notional\": \"725354.05\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+21,
+5889,
+"{\"trade_id\": \"T000060\", \"price\": \"108.5263\", \"notional\": \"7835904.68\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+2,
+22,
+6066,
+"{\"trade_id\": \"T000041\", \"price\": \"91.4895\", \"notional\": \"2678187.50\", \"currency\": \"JPY\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+23,
+6115,
+"{\"trade_id\": \"T000058\", \"price\": \"90.4022\", \"notional\": \"207932.47\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+2,
+24,
+6699,
+"{\"trade_id\": \"T000068\", \"price\": \"109.6749\", \"notional\": \"1677007.16\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+25,
+7189,
+"{\"trade_id\": \"T000059\", \"price\": \"107.2100\", \"notional\": \"5325038.93\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+26,
+7189,
+"{\"trade_id\": \"T000059\", \"price\": \"108.282100\", \"notional\": \"5325038.93\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+27,
+7318,
+"{\"trade_id\": \"T000045\", \"price\": \"101.2286\", \"notional\": \"795128.27\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+2,
+28,
+7482,
+"{\"trade_id\": \"T000076\", \"price\": \"97.0457\", \"notional\": \"7225562.01\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+29,
+7883,
+"{\"trade_id\": \"T000080\", \"price\": \"105.8168\", \"notional\": \"8817013.11\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+2,
+30,
+8123,
+"{\"trade_id\": \"T000072\", \"price\": \"90.0868\", \"notional\": \"4916447.40\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+2,
+31,
+8678,
+"{\"trade_id\": \"T000088\", \"price\": \"95.3329\", \"notional\": \"7736351.77\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+32,
+8810,
+"{\"trade_id\": \"T000085\", \"price\": \"92.0027\", \"notional\": \"3883086.83\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+33,
+8810,
+"{\"trade_id\": \"T000085\", \"price\": \"92.922727\", \"notional\": \"3883086.83\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+34,
+8881,
+"{\"trade_id\": \"T000090\", \"price\": \"99.0089\", \"notional\": \"3035225.08\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+35,
+8987,
+"{\"trade_id\": \"T000067\", \"price\": \"100.3279\", \"notional\": \"251529.11\", \"currency\": \"JPY\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+2,
+36,
+8987,
+"{\"trade_id\": \"T000071\", \"price\": \"92.7503\", \"notional\": \"4053907.78\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+37,
+9600,
+"{\"trade_id\": \"T000069\", \"price\": \"106.8616\", \"notional\": \"1564265.09\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+38,
+10186,
+"{\"trade_id\": \"T000103\", \"price\": \"90.0301\", \"notional\": \"122330.98\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+39,
+10378,
+"{\"trade_id\": \"T000105\", \"price\": \"91.4498\", \"notional\": \"243940.24\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"back_office",
+2,
+40,
+10413,
+"{\"trade_id\": \"T000099\", \"price\": \"102.2723\", \"notional\": \"4830568.43\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+41,
+11187,
+"{\"trade_id\": \"T000113\", \"price\": \"107.1040\", \"notional\": \"5644971.04\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"back_office",
+2,
+42,
+11282,
+"{\"trade_id\": \"T000098\", \"price\": \"101.1463\", \"notional\": \"7628324.72\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"back_office",
+2,
+43,
+11864,
+"{\"trade_id\": \"T000112\", \"price\": \"108.6655\", \"notional\": \"3383696.43\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+44,
+12720,
+"{\"trade_id\": \"T000118\", \"price\": \"91.0656\", \"notional\": \"4042627.11\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"back_office",
+2,
+45,
+45185,
+"{\"trade_id\": \"T000003\", \"price\": \"91.6216\", \"notional\": \"6206595.71\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+46,
+48354,
+"{\"trade_id\": \"T000035\", \"price\": \"103.459249\", \"notional\": \"7067364.54\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"back_office",
+2,
+47,
+55554,
+"{\"trade_id\": \"T000107\", \"price\": \"108.8306\", \"notional\": \"4525694.72\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+0,
+0,
+989,
+"{\"trade_id\": \"T000011\", \"price\": \"91.8025\", \"notional\": \"1014979.33\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+0,
+1,
+1885,
+"{\"trade_id\": \"T000020\", \"price\": \"92.7141\", \"notional\": \"5180311.91\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+0,
+2,
+2684,
+"{\"trade_id\": \"T000017\", \"price\": \"96.0806\", \"notional\": \"7080768.98\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+3,
+2888,
+"{\"trade_id\": \"T000006\", \"price\": \"106.2269\", \"notional\": \"2221464.87\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+4,
+3259,
+"{\"trade_id\": \"T000010\", \"price\": \"104.6296\", \"notional\": \"6162819.16\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+5,
+3430,
+"{\"trade_id\": \"T000019\", \"price\": \"106.1898\", \"notional\": \"7042648.80\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-12\"}"
+],
+[
+"front_office",
+0,
+6,
+3690,
+"{\"trade_id\": \"T000038\", \"price\": \"109.3966\", \"notional\": \"3808727.00\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+7,
+4510,
+"{\"trade_id\": \"T000018\", \"price\": \"90.1073\", \"notional\": \"1574188.35\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+0,
+8,
+4903,
+"{\"trade_id\": \"T000050\", \"price\": \"92.9582\", \"notional\": \"8474983.88\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+9,
+5186,
+"{\"trade_id\": \"T000053\", \"price\": \"101.1494\", \"notional\": \"787540.46\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+10,
+5395,
+"{\"trade_id\": \"T000055\", \"price\": \"100.9513\", \"notional\": \"2886122.12\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+0,
+11,
+5687,
+"{\"trade_id\": \"T000028\", \"price\": \"109.3953\", \"notional\": \"8635647.99\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+0,
+12,
+5789,
+"{\"trade_id\": \"T000034\", \"price\": \"94.4565\", \"notional\": \"1374064.13\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+13,
+5983,
+"{\"trade_id\": \"T000061\", \"price\": \"91.8539\", \"notional\": \"6725700.11\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+14,
+6031,
+"{\"trade_id\": \"T000043\", \"price\": \"101.8579\", \"notional\": \"5466285.15\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+0,
+15,
+6282,
+"{\"trade_id\": \"T000064\", \"price\": \"98.4812\", \"notional\": \"2634724.29\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+0,
+16,
+6887,
+"{\"trade_id\": \"T000070\", \"price\": \"108.6433\", \"notional\": \"7342533.15\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+0,
+17,
+7278,
+"{\"trade_id\": \"T000074\", \"price\": \"102.5569\", \"notional\": \"7351135.97\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+18,
+7536,
+"{\"trade_id\": \"T000063\", \"price\": \"95.070896\", \"notional\": \"2898759.67\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+19,
+8579,
+"{\"trade_id\": \"T000087\", \"price\": \"94.9767\", \"notional\": \"8311996.14\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+0,
+20,
+8756,
+"{\"trade_id\": \"T000073\", \"price\": \"96.9614\", \"notional\": \"2530991.41\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+21,
+8791,
+"{\"trade_id\": \"T000089\", \"price\": \"106.8949\", \"notional\": \"3083138.43\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+22,
+8987,
+"{\"trade_id\": \"T000091\", \"price\": \"97.8862\", \"notional\": \"5198127.45\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+23,
+9874,
+"{\"trade_id\": \"T000100\", \"price\": \"107.8801\", \"notional\": \"1179201.88\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+0,
+24,
+10273,
+"{\"trade_id\": \"T000104\", \"price\": \"102.4598\", \"notional\": \"5660863.91\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+25,
+10928,
+"{\"trade_id\": \"T000092\", \"price\": \"103.1230\", \"notional\": \"8726921.24\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+26,
+10970,
+"{\"trade_id\": \"T000111\", \"price\": \"105.6271\", \"notional\": \"1533758.58\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+27,
+12260,
+"{\"trade_id\": \"T000116\", \"price\": \"91.2912\", \"notional\": \"7582633.89\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+0,
+28,
+13320,
+"{\"trade_id\": \"T000106\", \"price\": \"107.4943\", \"notional\": \"4566127.09\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+29,
+14307,
+"{\"trade_id\": \"T000119\", \"price\": \"109.5896\", \"notional\": \"684865.38\", \"currency\": \"JPY\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+0,
+30,
+47766,
+"{\"trade_id\": \"T000029\", \"price\": \"90.7323\", \"notional\": \"8493785.93\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+0,
+413,
+"{\"trade_id\": \"T000000\", \"price\": \"93.9544\", \"notional\": \"4249384.99\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+1,
+413,
+"{\"trade_id\": \"T000002\", \"price\": \"92.3779\", \"notional\": \"5926824.83\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+2,
+1196,
+"{\"trade_id\": \"T000012\", \"price\": \"106.9640\", \"notional\": \"6215650.36\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+3,
+1971,
+"{\"trade_id\": \"T000014\", \"price\": \"109.3557\", \"notional\": \"2668744.00\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+4,
+2085,
+"{\"trade_id\": \"T000022\", \"price\": \"104.0671\", \"notional\": \"1099465.35\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+5,
+2398,
+"{\"trade_id\": \"T000025\", \"price\": \"109.6522\", \"notional\": \"3689024.31\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+6,
+2497,
+"{\"trade_id\": \"T000026\", \"price\": \"99.4831\", \"notional\": \"1584132.74\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+7,
+2584,
+"{\"trade_id\": \"T000027\", \"price\": \"94.3789\", \"notional\": \"3829258.51\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+8,
+2885,
+"{\"trade_id\": \"T000030\", \"price\": \"99.0251\", \"notional\": \"4812070.58\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+9,
+3493,
+"{\"trade_id\": \"T000036\", \"price\": \"103.8040\", \"notional\": \"8057654.45\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+10,
+3791,
+"{\"trade_id\": \"T000039\", \"price\": \"90.4903\", \"notional\": \"4735805.23\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+11,
+4279,
+"{\"trade_id\": \"T000015\", \"price\": \"100.5288\", \"notional\": \"5909566.12\", \"currency\": \"JPY\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+12,
+4318,
+"{\"trade_id\": \"T000040\", \"price\": \"106.2293\", \"notional\": \"7796703.47\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+13,
+4494,
+"{\"trade_id\": \"T000046\", \"price\": \"93.7481\", \"notional\": \"2727724.68\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+14,
+4957,
+"{\"trade_id\": \"T000031\", \"price\": \"102.3228\", \"notional\": \"2122116.39\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+15,
+4957,
+"{\"trade_id\": \"T000031\", \"price\": \"102.3228\", \"notional\": \"2122116.39\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+16,
+5091,
+"{\"trade_id\": \"T000052\", \"price\": \"103.4947\", \"notional\": \"6136716.35\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+17,
+6483,
+"{\"trade_id\": \"T000066\", \"price\": \"90.1297\", \"notional\": \"985512.69\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+18,
+6604,
+"{\"trade_id\": \"T000057\", \"price\": \"103.1095\", \"notional\": \"7227233.00\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+19,
+6604,
+"{\"trade_id\": \"T000057\", \"price\": \"103.1095\", \"notional\": \"7227233.00\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+20,
+6664,
+"{\"trade_id\": \"T000056\", \"price\": \"91.3206\", \"notional\": \"1955040.03\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+21,
+6926,
+"{\"trade_id\": \"T000042\", \"price\": \"104.7253\", \"notional\": \"309206.24\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+22,
+7031,
+"{\"trade_id\": \"T000044\", \"price\": \"100.9218\", \"notional\": \"1315905.80\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+23,
+7383,
+"{\"trade_id\": \"T000075\", \"price\": \"98.6972\", \"notional\": \"2736662.99\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+24,
+7400,
+"{\"trade_id\": \"T000065\", \"price\": \"98.7905\", \"notional\": \"4107684.53\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+25,
+7577,
+"{\"trade_id\": \"T000077\", \"price\": \"97.4853\", \"notional\": \"4999279.43\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+26,
+7702,
+"{\"trade_id\": \"T000078\", \"price\": \"102.3979\", \"notional\": \"197952.68\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+27,
+7963,
+"{\"trade_id\": \"T000062\", \"price\": \"103.2629\", \"notional\": \"7209903.80\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+28,
+8185,
+"{\"trade_id\": \"T000083\", \"price\": \"90.0456\", \"notional\": \"3494803.13\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+29,
+8301,
+"{\"trade_id\": \"T000084\", \"price\": \"109.3962\", \"notional\": \"3122057.71\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+30,
+8577,
+"{\"trade_id\": \"T000082\", \"price\": \"109.0626\", \"notional\": \"1520832.24\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+31,
+9198,
+"{\"trade_id\": \"T000093\", \"price\": \"93.6594\", \"notional\": \"5891799.90\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+32,
+9371,
+"{\"trade_id\": \"T000094\", \"price\": \"92.3879\", \"notional\": \"3438326.06\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+33,
+9488,
+"{\"trade_id\": \"T000096\", \"price\": \"97.2749\", \"notional\": \"6176292.75\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+34,
+9632,
+"{\"trade_id\": \"T000095\", \"price\": \"100.0358\", \"notional\": \"4454041.00\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+35,
+10105,
+"{\"trade_id\": \"T000097\", \"price\": \"100.0810\", \"notional\": \"4302359.53\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+36,
+10576,
+"{\"trade_id\": \"T000086\", \"price\": \"107.3533\", \"notional\": \"3076855.65\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+37,
+11003,
+"{\"trade_id\": \"T000102\", \"price\": \"92.6068\", \"notional\": \"765397.87\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+1,
+38,
+11282,
+"{\"trade_id\": \"T000114\", \"price\": \"101.5981\", \"notional\": \"1827425.57\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+39,
+11622,
+"{\"trade_id\": \"T000108\", \"price\": \"91.7677\", \"notional\": \"2213517.82\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+1,
+40,
+11691,
+"{\"trade_id\": \"T000109\", \"price\": \"95.8049\", \"notional\": \"2855651.57\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+41,
+11691,
+"{\"trade_id\": \"T000109\", \"price\": \"95.8049\", \"notional\": \"2855651.57\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+42,
+11740,
+"{\"trade_id\": \"T000110\", \"price\": \"100.9321\", \"notional\": \"7153542.67\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+1,
+43,
+13148,
+"{\"trade_id\": \"T000115\", \"price\": \"102.024948\", \"notional\": \"1338307.53\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+44,
+14124,
+"{\"trade_id\": \"T000117\", \"price\": \"99.5485\", \"notional\": \"7926911.12\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+1,
+45,
+24945,
+"{\"trade_id\": \"T000101\", \"price\": \"104.9260\", \"notional\": \"413638.15\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+1,
+46,
+52959,
+"{\"trade_id\": \"T000081\", \"price\": \"100.3305\", \"notional\": \"276657.41\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+0,
+410,
+"{\"trade_id\": \"T000003\", \"price\": \"91.6216\", \"notional\": \"6206595.71\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+1,
+410,
+"{\"trade_id\": \"T000005\", \"price\": \"104.9737\", \"notional\": \"6870281.13\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+2,
+587,
+"{\"trade_id\": \"T000007\", \"price\": \"99.4786\", \"notional\": \"3228723.63\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+3,
+721,
+"{\"trade_id\": \"T000004\", \"price\": \"97.5919\", \"notional\": \"4510471.20\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+2,
+4,
+1178,
+"{\"trade_id\": \"T000008\", \"price\": \"103.7677\", \"notional\": \"5326271.37\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+2,
+5,
+1198,
+"{\"trade_id\": \"T000013\", \"price\": \"99.3182\", \"notional\": \"1814405.69\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+6,
+1494,
+"{\"trade_id\": \"T000016\", \"price\": \"99.4049\", \"notional\": \"7340682.97\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+7,
+1987,
+"{\"trade_id\": \"T000021\", \"price\": \"94.2546\", \"notional\": \"1190346.22\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+8,
+1987,
+"{\"trade_id\": \"cut off"
+],
+[
+"front_office",
+2,
+9,
+2870,
+"{\"trade_id\": \"T000024\", \"price\": \"102.7944\", \"notional\": \"5013523.73\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+2,
+10,
+3091,
+"{\"trade_id\": \"T000032\", \"price\": \"106.8593\", \"notional\": \"920302.02\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+2,
+11,
+3399,
+"{\"trade_id\": \"T000035\", \"price\": \"102.4349\", \"notional\": \"7067364.54\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+12,
+3529,
+"{\"trade_id\": \"T000033\", \"price\": \"106.6682\", \"notional\": \"3580376.30\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+13,
+3542,
+"{\"trade_id\": \"T000033\", \"price\": \"107.734882\", \"notional\": \"3580376.30\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+14,
+3983,
+"{\"trade_id\": \"T000041\", \"price\": \"91.4895\", \"notional\": \"2678187.50\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+15,
+4118,
+"{\"trade_id\": \"T000037\", \"price\": \"96.533578\", \"notional\": \"3155705.48\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+2,
+16,
+4389,
+"{\"trade_id\": \"T000045\", \"price\": \"101.2286\", \"notional\": \"795128.27\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+2,
+17,
+5597,
+"{\"trade_id\": \"T000051\", \"price\": \"94.763937960\", \"notional\": \"2913892.85\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+2,
+18,
+5685,
+"{\"trade_id\": \"T000058\", \"price\": \"90.4022\", \"notional\": \"207932.47\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+2,
+19,
+5791,
+"{\"trade_id\": \"T000059\", \"price\": \"107.2100\", \"notional\": \"5325038.93\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+20,
+5975,
+"{\"trade_id\": \"T000047\", \"price\": \"94.2675\", \"notional\": \"7180801.88\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+21,
+6080,
+"{\"trade_id\": \"T000048\", \"price\": \"95.1313\", \"notional\": \"3839122.21\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+22,
+6408,
+"{\"trade_id\": \"T000060\", \"price\": \"108.5263\", \"notional\": \"7835904.68\", \"currency\": \"EUR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+2,
+23,
+6582,
+"{\"trade_id\": \"T000067\", \"price\": \"100.3279\", \"notional\": \"251529.11\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+2,
+24,
+6679,
+"{\"trade_id\": \"T000054\", \"price\": \"95.8302\", \"notional\": \"725354.05\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+25,
+6778,
+"{\"trade_id\": \"T000069\", \"price\": \"106.8616\", \"notional\": \"1564265.09\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+26,
+6977,
+"{\"trade_id\": \"T000071\", \"price\": \"92.7503\", \"notional\": \"4053907.78\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+2,
+27,
+7078,
+"{\"trade_id\": \"T000072\", \"price\": \"90.0868\", \"notional\": \"4916447.40\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+2,
+28,
+7778,
+"{\"trade_id\": \"T000079\", \"price\": \"95.5007\", \"notional\": \"2272468.48\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+29,
+7852,
+"{\"trade_id\": \"T000068\", \"price\": \"109.6749\", \"notional\": \"1677007.16\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+30,
+8380,
+"{\"trade_id\": \"T000085\", \"price\": \"92.0027\", \"notional\": \"3883086.83\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+31,
+9688,
+"{\"trade_id\": \"T000098\", \"price\": \"101.1463\", \"notional\": \"7628324.72\", \"currency\": \"INR\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-05\", \"settlement_date\": \"2026-01-07\"}"
+],
+[
+"front_office",
+2,
+32,
+9778,
+"{\"trade_id\": \"T000099\", \"price\": \"102.2723\", \"notional\": \"4830568.43\", \"currency\": \"EUR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+33,
+9778,
+"{\"trade_id\": \"cut off"
+],
+[
+"front_office",
+2,
+34,
+9912,
+"{\"trade_id\": \"T000080\", \"price\": \"105.8168\", \"notional\": \"8817013.11\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+],
+[
+"front_office",
+2,
+35,
+10381,
+"{\"trade_id\": \"T000076\", \"price\": \"97.0457\", \"notional\": \"7225562.01\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+36,
+10582,
+"{\"trade_id\": \"T000107\", \"price\": \"108.8306\", \"notional\": \"4525694.72\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-07\", \"settlement_date\": \"2026-01-09\"}"
+],
+[
+"front_office",
+2,
+37,
+11084,
+"{\"trade_id\": \"T000112\", \"price\": \"108.6655\", \"notional\": \"3383696.43\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+38,
+11188,
+"{\"trade_id\": \"T000088\", \"price\": \"95.3329\", \"notional\": \"7736351.77\", \"currency\": \"USD\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+39,
+11561,
+"{\"trade_id\": \"T000090\", \"price\": \"99.0089\", \"notional\": \"3035225.08\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+40,
+11672,
+"{\"trade_id\": \"T000118\", \"price\": \"91.0656\", \"notional\": \"4042627.11\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+41,
+12818,
+"{\"trade_id\": \"T000103\", \"price\": \"90.034601505\", \"notional\": \"122330.99\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+42,
+17155,
+"{\"trade_id\": \"T000023\", \"price\": \"93.8941\", \"notional\": \"6821920.97\", \"currency\": \"GBP\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-08\", \"settlement_date\": \"2026-01-10\"}"
+],
+[
+"front_office",
+2,
+43,
+19752,
+"{\"trade_id\": \"T000049\", \"price\": \"102.0237\", \"notional\": \"4739382.80\", \"currency\": \"USD\", \"direction\": \"SELL\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+44,
+45787,
+"{\"trade_id\": \"T000009\", \"price\": \"101.970408\", \"notional\": \"1781267.09\", \"currency\": \"GBP\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-09\", \"settlement_date\": \"2026-01-11\"}"
+],
+[
+"front_office",
+2,
+45,
+56135,
+"{\"trade_id\": \"T000113\", \"price\": \"108.175040\", \"notional\": \"5644971.04\", \"currency\": \"INR\", \"direction\": \"BUY\", \"trade_date\": \"2026-01-06\", \"settlement_date\": \"2026-01-08\"}"
+]
+]
+}

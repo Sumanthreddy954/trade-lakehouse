@@ -1,4 +1,4 @@
-"""Command line: lakehouse demo | sample | ingest | transform | run | as-of | benchmark"""
+"""Command line: lakehouse demo | sample | ingest | transform | run | as-of | benchmark | live"""
 
 import argparse
 import logging
@@ -22,6 +22,37 @@ def _run(paths: Paths) -> None:
     _print_summary(paths)
 
 
+def _add_live(commands) -> None:
+    live = commands.add_parser("live", help="find breaks between two systems as trades arrive")
+    actions = live.add_subparsers(dest="action", required=True)
+    watch = actions.add_parser("watch", help="read both systems from Kafka and find breaks")
+    send = actions.add_parser("send", help="send made-up trades with planted breaks")
+    actions.add_parser("compare", help="check the breaks found against the planted ones")
+    record = actions.add_parser("record", help="make the recording for the online page")
+    for command in (watch, send, record):
+        command.add_argument("--server", default="127.0.0.1:9092")
+    for command in (watch, send):
+        command.add_argument("--time-limit", type=float, default=30, help="seconds")
+    send.add_argument("--trades", type=int, default=200)
+    send.add_argument("--gap-ms", type=int, default=100, help="time between two trades")
+    send.add_argument("--only", choices=("front_office", "back_office"),
+                      help="act as if the other system is down")
+
+
+def _run_live(args: argparse.Namespace) -> None:
+    from lakehouse.live import commands  # here, because the rest must work without Kafka
+
+    if args.action == "watch":
+        commands.run_watch(args.server, round(args.time_limit * 1000))
+    elif args.action == "send":
+        commands.run_send(args.server, args.trades, args.gap_ms, round(args.time_limit * 1000),
+                          args.only)
+    elif args.action == "record":
+        commands.run_record(args.server)
+    else:
+        commands.run_compare()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="lakehouse", description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -42,8 +73,12 @@ def main() -> None:
             command.add_argument("--trades-per-day", type=int, default=400)
         if name == "as-of":
             command.add_argument("date", type=date.fromisoformat, help="YYYY-MM-DD")
+    _add_live(commands)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if args.command == "live":
+        _run_live(args)
+        return
     paths = Paths.for_source(getattr(args, "source", "sample"))
 
     try:
@@ -58,8 +93,9 @@ def main() -> None:
             _run(paths)
         elif args.command == "as-of":
             print(f"Active trades as known at the end of {args.date}")
-            for asset, currency, trades, notional in report.as_of(paths, args.date):
-                print(f"  {asset:<12}{currency or '-':<5}{trades:>8,}{notional:>24,.0f}")
+            for asset, currency, trades, notional, unknown in report.as_of(paths, args.date):
+                print(f"  {asset:<12}{currency or '-':<5}{trades:>8,}{notional:>24,.0f}"
+                      + (f"  ({unknown:,} with an unknown amount left out)" if unknown else ""))
         elif args.command == "benchmark":
             rows, timings = benchmark.benchmark(paths)
             print(f"{rows:,} trade versions, median of 15 runs")

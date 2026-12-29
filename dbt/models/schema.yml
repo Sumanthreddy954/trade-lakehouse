@@ -29,6 +29,13 @@ models:
       - name: valid_from
         data_tests:
           - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+  - name: fct_notional_changes
+    description: Every movement of a total, per trade and currency, with the step that explains it.
+    columns:
+      - name: step
+        data_tests:
+          - accepted_values:
+              arguments: {values: [reported, correction, error, ended, real_change]}
   - name: dim_product
     description: One row per asset class and product name.
     columns:
@@ -74,7 +81,7 @@ unit_tests:
           select
               message_id, null::varchar as original_message_id, 'NEWT' as action_type,
               timestamp '2026-01-05 12:00:00' as event_at, executed_at,
-              100 as notional, '100' as notional_raw, null::decimal(30, 4) as quantity,
+              100 as notional, '100' as notional_raw, false as is_notional_unknown, false as is_quantity_unknown, null::decimal(30, 4) as quantity,
               'USD' as currency, null::date as effective_date, null::date as expiration_date,
               date '2026-01-05' as report_date, timestamp '2026-01-06 01:30:00' as ingested_at,
               'abc' as file_sha256, 1 as row_number_in_file
@@ -117,6 +124,36 @@ unit_tests:
         - {message_id: "9", version_number: 1, is_current: false, trade_status: ACTIVE}
         - {message_id: "10", version_number: 2, is_current: true, trade_status: TERMINATED}
 
+  # CFTC technical specification, appendix F: a change or correction may still arrive after the end,
+  # but only a revive opens the trade again.
+  - name: only_a_revive_opens_an_ended_trade_again
+    model: fct_trade_versions
+    given:
+      - input: ref('message_outcomes')
+        rows:
+          - {message_id: "1", action_type: NEWT, notional: 100, outcome: accepted, report_date: 2026-01-05}
+          - {message_id: "2", action_type: TERM, notional: 100, outcome: accepted, report_date: 2026-01-06}
+          - {message_id: "3", action_type: MODI, notional: 100, outcome: accepted, report_date: 2026-01-06}
+          - {message_id: "4", action_type: CORR, notional: 90, outcome: accepted, report_date: 2026-01-07}
+          - {message_id: "5", action_type: REVI, notional: 90, outcome: accepted, report_date: 2026-01-08}
+          - {message_id: "6", action_type: EROR, notional: 90, outcome: accepted, report_date: 2026-01-09}
+      - input: ref('message_chains')
+        rows:
+          - {message_id: "1", trade_id: "1"}
+          - {message_id: "2", trade_id: "1"}
+          - {message_id: "3", trade_id: "1"}
+          - {message_id: "4", trade_id: "1"}
+          - {message_id: "5", trade_id: "1"}
+          - {message_id: "6", trade_id: "1"}
+    expect:
+      rows:
+        - {message_id: "1", trade_status: ACTIVE, effective_notional: 100}
+        - {message_id: "2", trade_status: TERMINATED, effective_notional: 0}
+        - {message_id: "3", trade_status: TERMINATED, effective_notional: 0}
+        - {message_id: "4", trade_status: TERMINATED, effective_notional: 0}
+        - {message_id: "5", trade_status: ACTIVE, effective_notional: 90}
+        - {message_id: "6", trade_status: ERRORED, effective_notional: 0}
+
   - name: zero_notional_is_valid_only_when_a_trade_ends
     model: message_outcomes
     given:
@@ -126,7 +163,7 @@ unit_tests:
           select
               message_id, 'first' as original_message_id, action_type,
               timestamp '2026-01-05 12:00:00' as event_at, null::timestamp as executed_at,
-              notional, notional::varchar as notional_raw, null::decimal(30, 4) as quantity,
+              notional, notional::varchar as notional_raw, false as is_notional_unknown, false as is_quantity_unknown, null::decimal(30, 4) as quantity,
               'USD' as currency, null::date as effective_date, null::date as expiration_date,
               date '2026-01-05' as report_date, timestamp '2026-01-06 01:30:00' as ingested_at,
               'abc' as file_sha256, 1 as row_number_in_file
@@ -140,3 +177,45 @@ unit_tests:
         - {message_id: negative termination, outcome: quarantined}
         - {message_id: zero correction, outcome: quarantined}
         - {message_id: zero modification, outcome: quarantined}
+
+  - name: a_real_amount_counts_from_the_day_it_arrives
+    model: fct_notional_changes
+    given:
+      - input: ref('fct_trade_versions')
+        rows:
+          - {trade_id: "1", version_number: 1, action_type: NEWT, trade_status: ACTIVE, is_orphan: false, asset_class: RATES, currency: USD, effective_notional: 0, is_notional_unknown: true, valid_from: 2026-01-05, valid_to: 2026-01-07}
+          - {trade_id: "1", version_number: 2, action_type: MODI, trade_status: ACTIVE, is_orphan: false, asset_class: RATES, currency: USD, effective_notional: 50, is_notional_unknown: false, valid_from: 2026-01-07, valid_to: 2026-01-08}
+          - {trade_id: "1", version_number: 3, action_type: TERM, trade_status: TERMINATED, is_orphan: false, asset_class: RATES, currency: null, effective_notional: 0, is_notional_unknown: true, valid_from: 2026-01-08, valid_to: null}
+    expect:
+      rows:
+        - {known_from: 2026-01-05, currency: USD, step: reported, change: 0, unknown_change: 1}
+        - {known_from: 2026-01-07, currency: USD, step: real_change, change: 50, unknown_change: -1}
+        - {known_from: 2026-01-08, currency: USD, step: ended, change: -50, unknown_change: 0}
+
+  - name: an_unknown_amount_moves_to_its_new_currency
+    model: fct_notional_changes
+    given:
+      - input: ref('fct_trade_versions')
+        rows:
+          - {trade_id: "1", version_number: 1, action_type: NEWT, trade_status: ACTIVE, is_orphan: false, asset_class: RATES, currency: INR, effective_notional: 0, is_notional_unknown: true, valid_from: 2026-01-05, valid_to: 2026-01-06}
+          - {trade_id: "1", version_number: 2, action_type: CORR, trade_status: ACTIVE, is_orphan: false, asset_class: RATES, currency: CHF, effective_notional: 0, is_notional_unknown: true, valid_from: 2026-01-06, valid_to: 2026-01-07}
+          - {trade_id: "1", version_number: 3, action_type: MODI, trade_status: ACTIVE, is_orphan: false, asset_class: RATES, currency: CHF, effective_notional: 70, is_notional_unknown: false, valid_from: 2026-01-07, valid_to: null}
+    expect:
+      rows:
+        - {known_from: 2026-01-05, currency: INR, step: reported, change: 0, unknown_change: 1}
+        - {known_from: 2026-01-06, currency: INR, step: correction, change: 0, unknown_change: -1}
+        - {known_from: 2026-01-06, currency: CHF, step: correction, change: 0, unknown_change: 1}
+        - {known_from: 2026-01-07, currency: CHF, step: real_change, change: 70, unknown_change: -1}
+
+  - name: a_trade_corrected_to_another_asset_class_leaves_the_first
+    model: fct_notional_changes
+    given:
+      - input: ref('fct_trade_versions')
+        rows:
+          - {trade_id: "1", version_number: 1, action_type: NEWT, trade_status: ACTIVE, is_orphan: false, asset_class: RATES, currency: USD, effective_notional: 100, is_notional_unknown: false, valid_from: 2026-01-05, valid_to: 2026-01-06}
+          - {trade_id: "1", version_number: 2, action_type: CORR, trade_status: ACTIVE, is_orphan: false, asset_class: FOREX, currency: USD, effective_notional: 80, is_notional_unknown: false, valid_from: 2026-01-06, valid_to: null}
+    expect:
+      rows:
+        - {known_from: 2026-01-05, asset_class: RATES, step: reported, change: 100, unknown_change: 0}
+        - {known_from: 2026-01-06, asset_class: RATES, step: correction, change: -100, unknown_change: 0}
+        - {known_from: 2026-01-06, asset_class: FOREX, step: correction, change: 80, unknown_change: 0}

@@ -1,0 +1,178 @@
+/* The approved design. light-dark() follows the theme chosen in Streamlit's own menu, because
+   Streamlit sets color-scheme on .stApp. .streamlit/config.toml repeats the shared colours for
+   Streamlit's own buttons, menus and sliders. */
+.stApp {
+  --bg: light-dark(#f3f6f6, #0f0f0f);
+  --card: light-dark(#ffffff, #1a1a1a);
+  --ink: light-dark(#14272c, #f2f2f2);
+  --mut: light-dark(#51666b, #ababab);
+  --line: light-dark(#dce5e6, #2e2e2e);
+  --acc: light-dark(#0f6674, #4fc4ae);
+  --soft: light-dark(#e3eff0, #262626);
+  --amb: light-dark(#b8690a, #f0b04f);
+  --ambs: light-dark(#fcefd9, #3a2c16);
+  --ambt: light-dark(#8a4b00, #f0b04f); /* darker than --amb: small text needs more contrast */
+  --red: light-dark(#a3261b, #ff9d92);
+  --reds: light-dark(#fbe6e3, #3a1f1c);
+  --grey: light-dark(#8a9ea3, #757575);
+  /* The dark panel around a timeline */
+  --hero: light-dark(#0b3d47, #1a1a1a);
+  --hl: light-dark(#0b3d47, #2e2e2e);
+  --hi: #ffffff;
+  --hm: light-dark(#bdd8dc, #ababab);
+  --seg: light-dark(#2c6570, #3a3a3a);
+  --segi: #f2f2f2;
+  --hot: light-dark(#7fdbe3, #4fc4ae);
+  --hink: light-dark(#062a31, #101010);
+  --fix: #f0b04f;
+  --mark: #ffffff;
+  --bt: light-dark(#ffffff, #f2f2f2);
+  --bti: light-dark(#0b3d47, #111111);
+}
+
+/* Streamlit's own header holds only the menu. It lies over the page links. */
+.stAppHeader { background: transparent; }
+.stAppHeader, .stAppHeader * { pointer-events: none; }
+.stAppHeader button, .stAppHeader button * { pointer-events: auto; }
+.stMainBlockContainer { max-width: none; padding: 0; }
+.st-key-page { max-width: 1200px; margin: 0 auto; padding: 12px 24px 48px; gap: 18px; }
+
+.st-key-nav {
+  position: sticky; top: 0; z-index: 99; min-height: 56px; padding: 6px 72px 6px 40px;
+  gap: 0 28px; align-content: center; background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.st-key-nav a, .st-key-nav a:hover { min-height: 40px; padding: 4px 0; background: transparent; }
+.st-key-nav a p { font-size: 15px; color: var(--mut); white-space: nowrap; }
+.st-key-nav a:hover p { color: var(--ink); }
+.st-key-here a p { color: var(--ink); font-weight: 600; }
+
+.stApp h1 { text-wrap: balance; letter-spacing: -0.4px; line-height: 1.2; padding: 8px 0 1rem; }
+.stApp h2 { padding: 0; margin: 0 0 6px; font-size: 20px; line-height: 1.35; }
+.stApp .stHtml a { color: var(--acc); }
+[data-testid="stMarkdownContainer"]:has(> .pic) { margin: 0; }
+.stApp .m { color: var(--mut); font-size: 15px; line-height: 1.5; margin: 0; }
+.stApp .p { margin: 0; line-height: 1.55; max-width: 76ch; }
+.by {
+  display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: space-between;
+  color: var(--mut); font-size: 15px; padding: 0 6px;
+}
+.by.sub { padding: 0; }
+.by b { color: var(--ink); }
+
+/* Cards */
+.stApp [class*="st-key-card"] {
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 25px;
+  gap: 14px;
+}
+.stApp [class*="st-key-card"] > :last-child:has([data-testid="stPageLink"]) { margin-top: auto; }
+[data-testid="stPageLink"] a { padding: 4px 0; min-height: 40px; background: transparent; }
+.st-key-page [data-testid="stPageLink"] a p { color: var(--acc); font-weight: 600; font-size: 15px; }
+.st-key-page [data-testid="stPageLink"] a:hover { background: transparent; }
+.st-key-page [data-testid="stPageLink"] a:hover p { text-decoration: underline; }
+
+/* The panel with a timeline */
+.st-key-hero, .panel {
+  background: var(--hero); border: 1px solid var(--hl); border-radius: 20px; color: var(--hi);
+}
+.st-key-hero { padding: 40px; }
+.panel { padding: 28px 24px 20px; }
+.stApp .st-key-hero h1 { color: var(--hi); font-size: 42px; line-height: 1.12; padding: 0 0 1rem; }
+.st-key-hero p { color: var(--hm); margin: 0; line-height: 1.5; }
+.st-key-hero .stHtml > p { margin: 2px 0 8px; }
+.st-key-hero button { background: var(--bt); border-color: var(--bt); padding: 9px 18px; }
+.st-key-hero button p { font-size: 16px; }
+.st-key-hero button:hover, .st-key-hero button:focus-visible { border-color: var(--hot); }
+.st-key-hero button p { color: var(--bti); font-weight: 600; }
+.stApp .st-key-hero a { color: var(--hi); text-underline-offset: 4px; }
+
+/* Pictures */
+.stApp svg.wide, .stApp svg.narrow { display: block; width: 100%; height: auto; }
+.stApp svg.narrow { display: none; }
+.stApp svg text { font-family: "IBM Plex Sans", sans-serif; }
+.step svg, svg.blocks, svg.split { display: block; width: 100%; }
+svg.split { border-radius: 8px; }
+.step {
+  display: grid; grid-template-columns: 130px 1fr 74px; gap: 12px; align-items: center;
+  font-size: 15px; line-height: 1.3; margin-top: 11px;
+}
+.step b { text-align: right; }
+.stApp .key { margin: 12px 0 0; color: var(--mut); font-size: 15px; }
+.key span { margin-right: 18px; display: inline-block; }
+.key i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; }
+.sum { display: flex; flex-wrap: wrap; gap: 8px 34px; margin-bottom: 18px; }
+.sum div { display: flex; flex-direction: column; color: var(--mut); font-size: 15px; }
+.sum b { color: var(--ink); font-size: 34px; line-height: 1.2; letter-spacing: -0.6px; }
+
+/* Two systems, two answers */
+.answers {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px;
+  align-items: center; margin-top: 10px;
+}
+.answers div { background: var(--soft); border-radius: 11px; padding: 14px; }
+.answers span { font-size: 15px; }
+.answers div span { color: var(--mut); }
+.answers b { font-size: 22px; line-height: 1.3; display: block; overflow-wrap: anywhere; }
+.tag {
+  display: inline-block; font-weight: 600; border-radius: 7px; padding: 5px 9px; line-height: 1.3;
+}
+.answers .tag, .tag { font-size: 14px; }
+.tag.amb { background: var(--ambs); color: var(--ambt); }
+.tag.red { background: var(--reds); color: var(--red); }
+.tag.calm { background: var(--soft); color: var(--ink); }
+.break {
+  display: grid; grid-template-columns: 190px 1fr; gap: 8px 24px; align-items: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 10px 20px 20px; margin-bottom: 12px;
+}
+.break .small { display: none; margin-top: 8px; }
+.break > div:first-child { padding-top: 10px; }
+.break h3 { font-size: 18px; padding: 0; margin: 0; }
+
+/* Tables */
+.scroll { overflow: auto; }
+.scroll.long { max-height: 420px; }
+.scroll table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 0; }
+.stApp .scroll th, .stApp .scroll td {
+  text-align: left; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+.stApp .scroll th {
+  color: var(--mut); font-weight: 500; position: sticky; top: 0; background: var(--card);
+}
+.stApp .scroll .num {
+  text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.scroll tr:last-child td { border-bottom: 0; }
+.scroll:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+
+@media (max-width: 1150px) {
+  .st-key-hero .stHorizontalBlock:has(> .stColumn) { flex-wrap: wrap; }
+  .st-key-hero .stColumn { min-width: 100%; }
+  .st-key-hero svg.wide { max-width: 760px; }
+}
+@media (max-width: 900px) {
+  .stApp svg.wide.flow { display: none; }
+  .stApp svg.narrow.flow { display: block; max-width: 400px; margin: 0 auto; }
+}
+@media (max-width: 700px) {
+  .stApp svg.wide { display: none; }
+  .stApp svg.narrow { display: block; }
+  .st-key-page { padding: 6px 14px 32px; }
+  .st-key-nav { padding: 6px 48px 6px 14px; gap: 0 18px; }
+  .st-key-hero { padding: 26px 20px; }
+  .panel { padding: 22px 18px; }
+  .stApp .st-key-hero h1 { font-size: 32px; }
+  .stApp h1 { font-size: 28px; }
+  .stApp [class*="st-key-card"] { padding: 19px; }
+  .step { grid-template-columns: 104px 1fr 62px; }
+  .sum b { font-size: 26px; }
+  .break { grid-template-columns: 1fr; }
+  .answers { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .answers .tag { grid-area: 1 / 1 / 2 / 3; justify-self: start; }
+  .break .answers .tag { display: none; } /* shown once, above */
+  .break .small { display: block; }
+  .stApp .scroll th, .stApp .scroll td { padding: 8px 5px; font-size: 14px; }
+  .answers div { padding: 12px; }
+  .answers b { font-size: 18px; }
+}

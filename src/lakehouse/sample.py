@@ -8,21 +8,22 @@ import csv
 import io
 import json
 import random
-import shutil
 import zipfile
 from collections import Counter
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
+from lakehouse import ingest
 from lakehouse.config import OPTIONAL_COLUMNS, REQUIRED_COLUMNS, Paths
 
 COLUMNS = REQUIRED_COLUMNS + OPTIONAL_COLUMNS
 START = date(2026, 1, 5)
-VERSION = 3  # Raise this when the generated rows change, so old samples are replaced.
 BAD_ROW_REASONS = (
     "missing_dissemination_id", "unknown_action_type", "invalid_event_timestamp",
     "missing_original_id", "invalid_notional", "missing_currency",
     "expiration_before_effective", "execution_after_report_date",
 )
+UNKNOWN_AMOUNT = "99,999,999,999,999,999,999.99999"  # the official code for "not available"
 PRODUCTS = {
     "RATES": ("IR", ["InterestRate:IRSwap:FixedFloat", "InterestRate:IRSwap:OIS",
                      "InterestRate:FRA"], ["USD", "EUR", "GBP", "INR"]),
@@ -48,6 +49,8 @@ class Generator:
         self.next_id = 7_000_000_000_000_000_000
         self.truth: Counter = Counter()
         self.cases: Counter = Counter()
+        # Trades whose story goes on the next day: asset -> kind -> last message.
+        self.unfinished: dict[str, dict[str, dict]] = {}
 
     def _id(self) -> str:
         self.next_id += self.rng.randint(1, 900)
@@ -119,8 +122,48 @@ class Generator:
         revived = self._update(opened, day, "REVI")
         closed = self._update(opened, day, "TERM")
         closed.update({"Event timestamp": "2024-03-01T08:00:00Z", "Notional amount-Leg 1": "0"})
-        self.cases.update(names_itself=1, closed_with_old_event_time=1)
-        return [itself, self._update(itself, day, "CORR"), opened, revived, closed]
+        # A trade that ended, and a change that arrives after it. The trade stays ended.
+        ended = self.new_trade(asset, day)
+        end = self._update(ended, day, "TERM")
+        # A currency corrected on the first day. The first amount was never in that currency.
+        mistyped = self.new_trade(asset, day)
+        self.cases.update(names_itself=1, closed_with_old_event_time=1, changed_after_ending=1,
+                          currency_corrected_same_day=1)
+        return [itself, self._update(itself, day, "CORR"), opened, revived, closed,
+                ended, end, self._update(ended, day, "MODI"),
+                mistyped, self._other_currency(asset, mistyped, day),
+                *self._stories_over_days(asset, day)]
+
+    def _other_currency(self, asset: str, previous: dict, day: date) -> dict:
+        row = self._update(previous, day, "CORR")
+        others = [c for c in PRODUCTS[asset][2] if c != previous["Notional currency-Leg 1"]]
+        row.update({"Notional currency-Leg 1": self.rng.choice(others),
+                    "Notional amount-Leg 1": self._notional()})
+        return row
+
+    def _stories_over_days(self, asset: str, day: date) -> list[dict]:
+        """What happens on a later day: a currency is corrected, an unknown amount becomes known, a
+        trade ends with an unknown amount, and a trade ends by mistake and is brought back."""
+        before = self.unfinished.get(asset, {})
+        now = {kind: self.new_trade(asset, day) for kind in ("moves", "ends", "unknown", "closes")}
+        now["unknown"].update({"Notional amount-Leg 1": UNKNOWN_AMOUNT,
+                               "Notional currency-Leg 1": "USD"})
+        rows = list(now.values())
+        if "moves" in before:
+            rows.append(self._other_currency(asset, before["moves"], day))
+            self.cases["currency_corrected_later"] += 1
+            now["revives"] = self._update(before["ends"], day, "TERM")
+            known = self._update(before["unknown"], day, "MODI")
+            known["Notional amount-Leg 1"] = self._notional()
+            closed = self._update(before["closes"], day, "TERM")
+            closed.update({"Notional amount-Leg 1": UNKNOWN_AMOUNT, "Notional currency-Leg 1": ""})
+            rows += [now["revives"], known, closed]
+            self.cases.update(unknown_amount_became_known=1, ended_with_unknown_amount=1)
+        if "revives" in before:
+            rows.append(self._update(before["revives"], day, "REVI"))
+            self.cases["ended_then_brought_back"] += 1
+        self.unfinished[asset] = now
+        return rows
 
     def broken(self, asset: str, day: date) -> dict:
         row = self.new_trade(asset, day)
@@ -140,14 +183,22 @@ class Generator:
         return row
 
 
+def _remove_older_samples(paths: Paths, written: list[Path]) -> None:
+    """Keep only files made just now, and their Bronze copies. Comparing the content catches every
+    change of the code. A version number did not: somebody has to remember to raise it."""
+    for path in set(paths.landing.glob("*.zip")) - set(written):
+        path.unlink()
+    current = {ingest.bronze_name(path) for path in written}
+    for path in paths.bronze.glob("*/*/*.parquet"):
+        if path.name not in current:
+            path.unlink()
+
+
 def generate(paths: Paths, days: int = 10, trades_per_day: int = 400, seed: int = 42) -> dict:
     """Write one zip per asset class per business day. Same arguments, same bytes."""
-    settings = {"version": VERSION, "days": days, "trades_per_day": trades_per_day, "seed": seed}
-    truth_file = paths.base / "truth.json"
-    if truth_file.exists() and json.loads(truth_file.read_text())["settings"] != settings:
-        # A different sample must not mix with the old one in Bronze.
-        shutil.rmtree(paths.landing, ignore_errors=True)
-        shutil.rmtree(paths.bronze, ignore_errors=True)
+    if paths.base.name == "real":
+        raise ValueError("the real data folder must never be replaced by a sample")
+    written = []
     paths.landing.mkdir(parents=True, exist_ok=True)
     gen = Generator(seed)
     rng = gen.rng
@@ -188,13 +239,15 @@ def generate(paths: Paths, days: int = 10, trades_per_day: int = 400, seed: int 
             info.create_system = 3  # Otherwise Windows and Linux write different bytes.
             with zipfile.ZipFile(paths.landing / f"{stem}.zip", "w") as archive:
                 archive.writestr(info, text.getvalue())
+            written.append(paths.landing / f"{stem}.zip")
+    _remove_older_samples(paths, written)
 
     truth = {
-        "settings": settings,
+        "settings": {"days": days, "trades_per_day": trades_per_day, "seed": seed},
         "rows": total,
         "duplicates": duplicates,
         "quarantined": dict(sorted(gen.truth.items())),
         "real_world_cases": dict(gen.cases),
     }
-    truth_file.write_text(json.dumps(truth, indent=2))
+    (paths.base / "truth.json").write_text(json.dumps(truth, indent=2))
     return truth

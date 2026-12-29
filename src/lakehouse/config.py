@@ -28,6 +28,14 @@ REQUIRED_COLUMNS = (
 OPTIONAL_COLUMNS = ("UPI FISN", "UPI Underlier Name")
 
 
+def data_folder() -> Path:
+    return Path(os.environ.get("LAKEHOUSE_DATA", REPO_ROOT / "data"))
+
+
+def live_folder() -> Path:
+    return data_folder() / "live"
+
+
 @dataclass(frozen=True)
 class Paths:
     base: Path
@@ -36,8 +44,7 @@ class Paths:
     def for_source(cls, source: str) -> "Paths":
         if source not in SOURCES:
             raise ValueError(f"source must be one of {SOURCES}, got {source!r}")
-        data = Path(os.environ.get("LAKEHOUSE_DATA", REPO_ROOT / "data"))
-        return cls(data / source)
+        return cls(data_folder() / source)
 
     @property
     def landing(self) -> Path:

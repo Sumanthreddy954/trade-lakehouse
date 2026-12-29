@@ -1,0 +1,58 @@
+{
+  "_note": "Every measured number the README, the learning guide and the dashboard use. Change it here first: tests/test_results.py checks the others.",
+  "laptop": "8-core AMD Ryzen 7 4800H, 16 GB RAM, Windows 11",
+  "demo_sample": {
+    "files": 30,
+    "rows": 19117,
+    "accepted": 18757,
+    "set_aside": 240,
+    "duplicates": 120
+  },
+  "large_sample": {
+    "files": 60,
+    "rows": 2309798,
+    "trade_versions": 2273798,
+    "load_s": 19.7,
+    "build_s": 31.2,
+    "reload_s": 0.6
+  },
+  "as_of_ms": {
+    "stored_date_ranges": 34,
+    "stored_date_ranges_fastest": 26,
+    "stored_date_ranges_slowest": 37,
+    "correlated_subquery": 906,
+    "window_function": 1648
+  },
+  "real_data": {
+    "rows": 44743,
+    "accepted": 44742,
+    "set_aside": 1,
+    "duplicates": 0,
+    "unexplained": 0,
+    "unknown_amounts": 92,
+    "trades": 37545,
+    "names_itself": 123,
+    "rows_after_those": 5,
+    "late_after_ending": 301,
+    "wrong_status_by_event_time": 283,
+    "blank_amounts": 161
+  },
+  "kafka_test": {
+    "messages": 623,
+    "trades": 300,
+    "planted": 129,
+    "found": 129,
+    "not_planted": 0
+  },
+  "recovery": {
+    "forced_stops": 37,
+    "while_saving": 21,
+    "median_s": 1.4,
+    "longest_s": 1.9
+  },
+  "tests": {
+    "pytest": 275,
+    "kafka": 18,
+    "dbt": 27
+  }
+}

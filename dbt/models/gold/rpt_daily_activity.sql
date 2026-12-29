@@ -4,6 +4,8 @@ select
     asset_class,
     currency,
     count(*) filter (where action_type = 'NEWT') as new_trades,
+    count(*) filter (where action_type = 'NEWT' and is_notional_unknown)
+        as new_trades_amount_unknown,
     count(*) filter (where action_type = 'CORR') as corrections,
     count(*) filter (where action_type = 'MODI') as modifications,
     count(*) filter (where action_type = 'TERM') as terminations,
