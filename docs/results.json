@@ -1,0 +1,37 @@
+{
+  "_note": "Every measured number the README, the learning guide and the dashboard use. Change it here first: tests/test_results.py checks the others.",
+  "laptop": "8-core AMD Ryzen 7 4800H, 16 GB RAM, Windows 11",
+  "large_sample": {
+    "files": 60,
+    "rows": 2270948,
+    "trade_versions": 2234948,
+    "load_s": 23.6,
+    "build_s": 29.0,
+    "reload_s": 0.7
+  },
+  "as_of_ms": {
+    "stored_date_ranges": 20,
+    "correlated_subquery": 584,
+    "window_function": 1133
+  },
+  "real_data": {
+    "rows": 44743,
+    "accepted": 44740,
+    "set_aside": 3,
+    "duplicates": 0,
+    "unexplained": 0
+  },
+  "kafka_test": {
+    "messages": 623,
+    "trades": 300,
+    "planted": 129,
+    "found": 129,
+    "not_planted": 0
+  },
+  "recovery": {
+    "forced_stops": 37,
+    "while_saving": 21,
+    "median_s": 1.4,
+    "longest_s": 1.9
+  }
+}

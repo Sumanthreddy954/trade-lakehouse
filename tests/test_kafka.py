@@ -90,6 +90,15 @@ def test_finds_exactly_the_planted_breaks(prefix, store):
     assert sum(store.positions().values()) == len(simulation.messages)
 
 
+def test_a_sender_is_ready_before_its_first_message(prefix):
+    broker.create_topics(SERVER, prefix)
+    sender = broker.Sender(SERVER, prefix, FRONT)
+    started = time.monotonic()
+    sender.send("T1", payload())
+    sender.finish()
+    assert time.monotonic() - started < 0.3  # connecting alone takes longer than this
+
+
 def test_position_is_kept_in_the_database_only(prefix, store, admin):
     send(prefix, (FRONT, payload()), (BACK, payload()))
     assert read_all(prefix, store) == 2

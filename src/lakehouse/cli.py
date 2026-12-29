@@ -28,8 +28,10 @@ def _add_live(commands) -> None:
     watch = actions.add_parser("watch", help="read both systems from Kafka and find breaks")
     send = actions.add_parser("send", help="send made-up trades with planted breaks")
     actions.add_parser("compare", help="check the breaks found against the planted ones")
-    for command in (watch, send):
+    record = actions.add_parser("record", help="make the recording for the online page")
+    for command in (watch, send, record):
         command.add_argument("--server", default="127.0.0.1:9092")
+    for command in (watch, send):
         command.add_argument("--time-limit", type=float, default=30, help="seconds")
     send.add_argument("--trades", type=int, default=200)
     send.add_argument("--gap-ms", type=int, default=100, help="time between two trades")
@@ -45,6 +47,8 @@ def _run_live(args: argparse.Namespace) -> None:
     elif args.action == "send":
         commands.run_send(args.server, args.trades, args.gap_ms, round(args.time_limit * 1000),
                           args.only)
+    elif args.action == "record":
+        commands.run_record(args.server)
     else:
         commands.run_compare()
 

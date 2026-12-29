@@ -8,16 +8,16 @@ import csv
 import io
 import json
 import random
-import shutil
 import zipfile
 from collections import Counter
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
+from lakehouse import ingest
 from lakehouse.config import OPTIONAL_COLUMNS, REQUIRED_COLUMNS, Paths
 
 COLUMNS = REQUIRED_COLUMNS + OPTIONAL_COLUMNS
 START = date(2026, 1, 5)
-VERSION = 3  # Raise this when the generated rows change, so old samples are replaced.
 BAD_ROW_REASONS = (
     "missing_dissemination_id", "unknown_action_type", "invalid_event_timestamp",
     "missing_original_id", "invalid_notional", "missing_currency",
@@ -140,14 +140,22 @@ class Generator:
         return row
 
 
+def _remove_older_samples(paths: Paths, written: list[Path]) -> None:
+    """Keep only files made just now, and their Bronze copies. Comparing the content catches every
+    change of the code. A version number did not: somebody has to remember to raise it."""
+    for path in set(paths.landing.glob("*.zip")) - set(written):
+        path.unlink()
+    current = {ingest.bronze_name(path) for path in written}
+    for path in paths.bronze.glob("*/*/*.parquet"):
+        if path.name not in current:
+            path.unlink()
+
+
 def generate(paths: Paths, days: int = 10, trades_per_day: int = 400, seed: int = 42) -> dict:
     """Write one zip per asset class per business day. Same arguments, same bytes."""
-    settings = {"version": VERSION, "days": days, "trades_per_day": trades_per_day, "seed": seed}
-    truth_file = paths.base / "truth.json"
-    if truth_file.exists() and json.loads(truth_file.read_text())["settings"] != settings:
-        # A different sample must not mix with the old one in Bronze.
-        shutil.rmtree(paths.landing, ignore_errors=True)
-        shutil.rmtree(paths.bronze, ignore_errors=True)
+    if paths.base.name == "real":
+        raise ValueError("the real data folder must never be replaced by a sample")
+    written = []
     paths.landing.mkdir(parents=True, exist_ok=True)
     gen = Generator(seed)
     rng = gen.rng
@@ -188,13 +196,15 @@ def generate(paths: Paths, days: int = 10, trades_per_day: int = 400, seed: int 
             info.create_system = 3  # Otherwise Windows and Linux write different bytes.
             with zipfile.ZipFile(paths.landing / f"{stem}.zip", "w") as archive:
                 archive.writestr(info, text.getvalue())
+            written.append(paths.landing / f"{stem}.zip")
+    _remove_older_samples(paths, written)
 
     truth = {
-        "settings": settings,
+        "settings": {"days": days, "trades_per_day": trades_per_day, "seed": seed},
         "rows": total,
         "duplicates": duplicates,
         "quarantined": dict(sorted(gen.truth.items())),
         "real_world_cases": dict(gen.cases),
     }
-    truth_file.write_text(json.dumps(truth, indent=2))
+    (paths.base / "truth.json").write_text(json.dumps(truth, indent=2))
     return truth

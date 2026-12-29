@@ -110,7 +110,7 @@ duplicate. The source count comes from Python and the rest from SQL, so one bug 
 Run `lakehouse transform`. Which test catches it? Undo the change.
 
 **Q: Why was the date-range query faster?**
-In our benchmark it took 22 ms, against 627 ms and 1,085 ms. The other two must find the latest
+In our benchmark on synthetic data it took 20 ms, against 584 ms and 1,133 ms. The other two must find the latest
 version of every trade each time. SCD Type 2 did that work once,
 during the build, so the query is a simple filter. The cost is a longer build.
 

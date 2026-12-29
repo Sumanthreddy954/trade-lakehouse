@@ -1,0 +1,73 @@
+import streamlit as st
+import ui
+
+from lakehouse import pictures, report, results
+
+REASONS = {  # rule: what is wrong, why it matters
+    "missing_dissemination_id": ("No message ID", "It cannot be told apart from other messages"),
+    "missing_original_id": ("No original ID on a change", "We cannot tell which trade it changes"),
+    "unknown_action_type": ("Unknown action", "We do not know what to do with it"),
+    "missing_currency": ("No currency", "The amount has no meaning"),
+    "invalid_notional": ("Notional missing or not valid", "There is nothing to add up"),
+    "invalid_event_timestamp": ("Event time not readable", "The order of events is lost"),
+    "execution_after_report_date": ("Executed after the report date",
+                                    "A trade cannot be reported before it happens"),
+    "expiration_before_effective": ("Ends before it starts", "The dates contradict each other"),
+}
+
+totals = report.summary(ui.paths())
+missing = totals["breaks"]
+st.title(f"{missing:,} rows are not accounted for." if missing
+         else "Every row we received is accounted for.", anchor=False)
+ui.intro(f"Checked for each of the {totals['files']:,} files. The build fails if a single row goes "
+         "missing.")
+
+with ui.card("rows"):
+    parts = [("Accepted", totals["accepted"], "acc"), ("Set aside", totals["quarantined"], "amb"),
+             ("Duplicates", totals["duplicates"], "grey")]
+    if missing:
+        parts.append(("Unexplained", missing, "red"))
+    sums = [("Received", totals["source_rows"], "")] + [
+        (f"{'=' if i == 0 else '+'} {name.lower()}", count, color)
+        for i, (name, count, color) in enumerate(parts)]
+    ui.draw('<div class="sum">' + "".join(
+        f"<div><span>{name}</span><b>{count:,}</b></div>" for name, count, _ in sums) + "</div>"
+        + pictures.split_bar(parts)
+        + pictures.key([(name, color) for name, _, color in parts]))
+    st.html(pictures.tag(f"{missing:,} rows unexplained", "red") if missing
+            else pictures.tag("0 rows unexplained", "calm"))
+
+real = results.load()["real_data"]
+if st.session_state.source == "sample":
+    with ui.card("real", f"The same check on {real['rows']:,} real public rows",
+                 f"{real['accepted']:,} accepted, {real['set_aside']:,} set aside, "
+                 f"{real['unexplained']:,} unexplained. Tested on my laptop, and not shown "
+                 "online."):
+        pass
+
+with ui.connect() as con:
+    reasons = con.execute("SELECT reason, sum(failures)::INT FROM gold.rpt_data_quality "
+                          "GROUP BY 1 ORDER BY 2 DESC, 1").fetchall()
+    files = con.execute("""
+        SELECT report_date, asset_class, source_rows, accepted_rows, quarantined_rows,
+               duplicate_rows, row_break
+        FROM gold.rpt_reconciliation ORDER BY 1, 2""").fetchall()
+
+if reasons:
+    both = sum(n for _, n in reasons) != totals["quarantined"]
+    with ui.card("reasons", f"Why {totals['quarantined']:,} rows were set aside",
+                 "They are kept with their reason, not deleted."
+                 + (" A row that breaks two rules is listed under both." if both else "")):
+        st.html(pictures.table(
+            ["What is wrong", "Why it matters", "Rows"],
+            [[*REASONS.get(r, (r.replace("_", " ").capitalize(), "")), f"{n:,}"]
+             for r, n in reasons], {"Rows"}, "Reasons"))
+else:
+    ui.card("reasons", "No rows were set aside", "No row broke a rule.")
+
+with ui.card("files", "File by file"):
+    names = ["Received", "Accepted", "Set aside", "Duplicates", "Unexplained"]
+    st.html(pictures.table(
+        ["Report date", "Asset class", *names],
+        [[ui.day(row[0]), ui.asset(row[1]), *(f"{n:,}" for n in row[2:])] for row in files],
+        set(names), "Row counts for each file"))

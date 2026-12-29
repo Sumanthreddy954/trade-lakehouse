@@ -122,6 +122,11 @@ class SqliteStore:
         rows = self._con.execute("SELECT system, kafka_partition, next_offset FROM positions")
         return {(system, partition): offset for system, partition, offset in rows}
 
+    def last_arrivals(self) -> dict[str, int]:
+        """When each system was last heard."""
+        return dict(self._con.execute(
+            "SELECT system, max(last_arrived_at) FROM positions GROUP BY system"))
+
     def _advance(self, system: str, partition: int, offset: int, arrived_at: int) -> None:
         # Storing a message always moves the position, so the two cannot get out of step.
         self._write(

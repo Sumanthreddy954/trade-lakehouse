@@ -1,3 +1,66 @@
+[client]
+toolbarMode = "viewer"  # the menu then holds only what a visitor needs, such as the theme
+
+[server]
+enableStaticServing = true  # for the font files in dashboard/static
+
 [theme]
-base = "light"
-primaryColor = "#257de0"
+# No base here: Streamlit then follows the visitor's system, and its menu offers Light and Dark.
+# These colours are for Streamlit's own parts. The same values are in dashboard/style.css.
+font = "'IBM Plex Sans', sans-serif"
+baseRadius = "9px"
+headingFontWeights = [700, 600, 600]
+headingFontSizes = ["2.1rem", "1.25rem", "1.1rem"]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/IBMPlexSans-Regular.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/IBMPlexSans-Medium.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/IBMPlexSans-SemiBold.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/IBMPlexSans-Bold.woff2"
+weight = 700
+
+[theme.light]
+primaryColor = "#0F6674"
+backgroundColor = "#F3F6F6"
+secondaryBackgroundColor = "#E3EFF0"
+textColor = "#14272C"
+linkColor = "#0F6674"
+borderColor = "#DCE5E6"
+grayTextColor = "#51666B"
+grayBackgroundColor = "#E3EFF0"
+blueTextColor = "#14272C"
+blueBackgroundColor = "#E3EFF0"
+orangeTextColor = "#8A4B00"
+orangeBackgroundColor = "#FCEFD9"
+yellowTextColor = "#8A4B00"
+yellowBackgroundColor = "#FCEFD9"
+redTextColor = "#A3261B"
+redBackgroundColor = "#FBE6E3"
+
+[theme.dark]
+primaryColor = "#4FC4AE"
+backgroundColor = "#0F0F0F"
+secondaryBackgroundColor = "#262626"
+textColor = "#F2F2F2"
+linkColor = "#4FC4AE"
+borderColor = "#2E2E2E"
+grayTextColor = "#ABABAB"
+grayBackgroundColor = "#262626"
+blueTextColor = "#F2F2F2"
+blueBackgroundColor = "#262626"
+orangeTextColor = "#F0B04F"
+orangeBackgroundColor = "#3A2C16"
+yellowTextColor = "#F0B04F"
+yellowBackgroundColor = "#3A2C16"
+redTextColor = "#FF9D92"
+redBackgroundColor = "#3A1F1C"

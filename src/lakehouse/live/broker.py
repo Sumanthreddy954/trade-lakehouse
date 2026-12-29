@@ -88,6 +88,16 @@ def create_topics(server: str, prefix: str) -> dict[str, str]:
         raise KafkaUnavailable(str(exc)) from exc
 
 
+def delete_topics(server: str, prefix: str) -> None:
+    names = [topic_name(prefix, name) for name in (*SYSTEMS, "clock")]
+    admin = AdminClient(_client(server))  # kept in a variable: it must live until the answers come
+    try:
+        for future in admin.delete_topics(names).values():
+            future.result()
+    except KafkaException as exc:
+        raise KafkaUnavailable(str(exc)) from exc
+
+
 def _topic_ids(admin: AdminClient, topics: list[str]) -> dict[str, str]:
     described = admin.describe_topics(TopicCollection(topics), request_timeout=TIMEOUT)
     return {name: str(future.result().topic_id) for name, future in described.items()}
@@ -102,6 +112,13 @@ class Sender:
             "enable.idempotence": True, "message.timeout.ms": SEND_TIMEOUT * 1000}))
         self._failed = None
         self.first_stored_at = None  # broker time of the first message
+        # Connecting takes up to a second and happens at the first message. This one is not a
+        # trade, so no trade is sent late because of it.
+        self._producer.produce(topic_name(prefix, "clock"), b"ready", on_delivery=self._ready)
+        self.finish()
+
+    def _ready(self, error, _) -> None:
+        self._failed = error
 
     def _stored(self, error, message) -> None:
         if error:

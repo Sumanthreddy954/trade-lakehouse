@@ -69,13 +69,13 @@ Measured on a Windows 11 laptop (8-core AMD Ryzen 7 4800H, 16 GB RAM) with **syn
 | Load again with nothing new | 0.7 s |
 | Rows unaccounted for | 0 |
 
-One "as of" question over 2,234,948 trade versions (median of 15 runs):
+One "as of" question over 2,234,948 synthetic trade versions (median of 15 runs):
 
 | Approach | Time |
 |---|---|
-| Correlated subquery | 627 ms |
-| Window function | 1,085 ms |
-| **Stored date ranges (SCD Type 2)** | **22 ms** |
+| Correlated subquery | 584 ms |
+| Window function | 1,133 ms |
+| **Stored date ranges (SCD Type 2)** | **20 ms** |
 
 Reproduce these with `lakehouse demo --days 20 --trades-per-day 20000`, then
 `lakehouse benchmark`. This replaces the smaller sample; plain `lakehouse demo` brings it back.

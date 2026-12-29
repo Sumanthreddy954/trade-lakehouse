@@ -79,10 +79,15 @@ def _inspect(name: str, payload: bytes) -> tuple[list[str], int]:
     return header, rows
 
 
+def bronze_name(path: Path) -> str:
+    """The content decides the name, so the same content is never loaded twice."""
+    return f"{hashlib.sha256(path.read_bytes()).hexdigest()[:16]}.parquet"
+
+
 def ingest_file(path: Path, bronze: Path) -> Result:
     asset, day = parse_name(path.name)
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
-    target = bronze / f"asset_class={asset}" / f"report_date={day}" / f"{sha[:16]}.parquet"
+    target = bronze / f"asset_class={asset}" / f"report_date={day}" / bronze_name(path)
     if target.exists():
         return Result(path.name, "skipped", 0)
 

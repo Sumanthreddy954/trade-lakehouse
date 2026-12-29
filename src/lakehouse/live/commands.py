@@ -3,12 +3,13 @@
 import json
 import logging
 import sys
+import tempfile
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 from lakehouse.config import live_folder
-from lakehouse.live import consumer
+from lakehouse.live import consumer, recording
 from lakehouse.live.matcher import SYSTEMS, Matcher, Rules
 from lakehouse.live.simulate import simulate
 from lakehouse.live.storage import SqliteStore, StorageError
@@ -102,6 +103,28 @@ def run_send(server: str, trades: int, gap_ms: int, time_limit_ms: int,
         "run": run, "ready_at": first + simulation.ends_at, "messages": len(simulation.messages),
         "expected": sorted(simulation.expected)}), encoding="utf-8")
     print("Done. When the last time limits have passed, run: lakehouse live compare")
+
+
+def run_record(server: str) -> None:
+    """Make the recording for the online page: a short run through Kafka, on topics of its own."""
+    prefix = f"recording-{int(time.time())}"
+    simulation = simulate(trades=120, seed=7)
+    print(f"Recording {len(simulation.messages)} messages. This takes about a minute.")
+    try:
+        broker.send_all(server, prefix, simulation.messages)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+            store = SqliteStore(Path(folder) / "recording.sqlite")
+            with broker.Reader(server, prefix, store) as reader:
+                messages = [m for batch in reader.read_to(reader.ends()) for m in batch]
+            store.close()
+    except broker.KafkaUnavailable as exc:
+        sys.exit(f"ERROR Kafka does not answer ({exc}). To start it: {COMPOSE} up -d --wait")
+    recording.save(messages, simulation.expected, simulation.ends_at)
+    print(f"Saved {recording.FILE}")
+    try:
+        broker.delete_topics(server, prefix)
+    except broker.KafkaUnavailable as exc:
+        print(f"WARNING the topics {prefix}.* could not be deleted ({exc})")
 
 
 def run_compare() -> None:
