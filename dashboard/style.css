@@ -30,15 +30,19 @@
   --bti: light-dark(#0b3d47, #111111);
 }
 
-/* Streamlit's own header holds only the menu. It lies over the page links. */
+/* Streamlit's own header holds only the menu. It lies over the page links. Online it would also hold
+   a Fork and a GitHub button. The page has its own link to the code. */
 .stAppHeader { background: transparent; }
 .stAppHeader, .stAppHeader * { pointer-events: none; }
 .stAppHeader button, .stAppHeader button * { pointer-events: auto; }
+.stToolbarActions { display: none; }
 .stMainBlockContainer { max-width: none; padding: 0; }
 .st-key-page { max-width: 1200px; margin: 0 auto; padding: 12px 24px 48px; gap: 18px; }
 
+/* The box that Streamlit puts around the bar is what must stay on top while the page scrolls. */
+[data-testid="stLayoutWrapper"]:has(> .st-key-nav) { position: sticky; top: 0; z-index: 99; }
 .st-key-nav {
-  position: sticky; top: 0; z-index: 99; min-height: 56px; padding: 6px 72px 6px 40px;
+  min-height: 56px; padding: 6px 72px 6px 40px;
   gap: 0 28px; align-content: center; background: var(--card);
   border-bottom: 1px solid var(--line);
 }

@@ -229,3 +229,28 @@ def test_the_menu_changes_the_theme_of_everything(tab):
         assert seen.setdefault(name, now) == now
     assert seen["Light"] == seen["System"] == system
     assert all(dark != light for dark, light in zip(seen["Dark"], seen["Light"], strict=True))
+
+
+def test_the_links_stay_on_top_without_the_buttons_that_the_online_host_adds(tab):
+    """Streamlit Cloud puts "Fork" and a GitHub button beside the menu, over the page."""
+    tab.theme("light")
+    for width in (320, 375, 600, 820, 1280):
+        tab.size(width, 700)
+        tab.open("")
+        found = tab.run("""(() => {
+            const added = document.createElement('div');
+            added.className = 'stToolbarActions';
+            added.innerHTML = '<button>Fork</button>';
+            document.querySelector('.stAppHeader').append(added);
+            document.querySelector('[data-testid=stMain]').scrollTop = 400;
+            const bar = document.querySelector('.st-key-nav'), r = bar.getBoundingClientRect();
+            const behind = [130, 75, 20].map(x => !!document.elementsFromPoint(innerWidth - x, 30)
+                .find(e => !e.closest('.stAppHeader')).closest('.st-key-nav'));
+            const result = {fork: added.checkVisibility(), top: r.top, tall: r.height, behind,
+                            solid: !getComputedStyle(bar).backgroundColor.startsWith('rgba')};
+            added.remove();
+            return result;
+        })()""")
+        assert not found["fork"], width
+        assert found["top"] == 0 and found["solid"] and all(found["behind"]), (width, found)
+        assert found["tall"] <= 90, (width, found)
