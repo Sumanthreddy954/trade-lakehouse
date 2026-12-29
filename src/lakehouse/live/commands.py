@@ -125,5 +125,6 @@ def run_compare() -> None:
     if expected != seen:
         for item in sorted(expected ^ seen)[:10]:
             print("  differs:", *item)
-        sys.exit("ERROR the breaks do not match")
+        sys.exit("ERROR the breaks do not match. If Kafka was stopped while the trades were being "
+                 "sent, they really did arrive later, so `late` and `missing` may differ.")
     print("Exactly the planted breaks were found.")

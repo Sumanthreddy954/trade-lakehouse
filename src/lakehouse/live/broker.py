@@ -16,7 +16,7 @@ from confluent_kafka import (
     TopicCollection,
     TopicPartition,
 )
-from confluent_kafka.admin import AdminClient, NewTopic
+from confluent_kafka.admin import AdminClient, NewTopic, OffsetSpec
 
 from lakehouse.live.matcher import SYSTEMS
 from lakehouse.live.simulate import Message
@@ -25,6 +25,7 @@ from lakehouse.live.storage import SqliteStore, StorageError
 SERVER = "127.0.0.1:9092"
 PARTITIONS = 3
 TIMEOUT = 10  # seconds
+SEND_TIMEOUT = 120  # a sender keeps its messages and retries while Kafka restarts
 MB = 1024 * 1024
 
 # The broker's clock stamps every message, so the two senders' own clocks do not matter.
@@ -54,7 +55,10 @@ def topic_name(prefix: str, name: str) -> str:
 
 def _client(server: str, **settings) -> dict:
     # Problems are raised as exceptions here, so the library need not print them as well.
-    return {"bootstrap.servers": server, "log_level": 2, "error_cb": lambda _: None} | settings
+    return {
+        "bootstrap.servers": server, "log_level": 2, "error_cb": lambda _: None,
+        "reconnect.backoff.max.ms": 1000,  # after an outage, look for Kafka every second
+    } | settings
 
 
 def create_topics(server: str, prefix: str) -> dict[str, str]:
@@ -95,7 +99,7 @@ class Sender:
     def __init__(self, server: str, prefix: str, system: str):
         self._topic = topic_name(prefix, system)
         self._producer = Producer(_client(server, **{
-            "enable.idempotence": True, "message.timeout.ms": TIMEOUT * 1000}))
+            "enable.idempotence": True, "message.timeout.ms": SEND_TIMEOUT * 1000}))
         self._failed = None
         self.first_stored_at = None  # broker time of the first message
 
@@ -117,7 +121,7 @@ class Sender:
 
     def finish(self) -> None:
         """Return only when Kafka has stored every message."""
-        if self._producer.flush(TIMEOUT * 2):
+        if self._producer.flush(SEND_TIMEOUT + TIMEOUT):
             raise KafkaUnavailable("some messages were not stored")
         self._check()
 
@@ -202,18 +206,24 @@ class Reader:
         try:
             if _topic_ids(self._admin, list(self._ids)) != self._ids:
                 raise PositionLost("a topic was deleted and made again")
-            ends = {}
+            # All partitions in one question, on a connection of its own. The consumer's own
+            # connection is busy waiting for messages, and would answer half a second later.
+            first = self._offsets(OffsetSpec.earliest())
+            ends = self._offsets(OffsetSpec.latest())
             for (topic, partition), position in self._next.items():
-                low, high = self._consumer.get_watermark_offsets(
-                    TopicPartition(topic, partition), timeout=TIMEOUT)
+                low, high = first[topic, partition], ends[topic, partition]
                 if not low <= position <= high:
                     raise PositionLost(
                         f"the next message to read is number {position} of {topic}, partition "
                         f"{partition}, but Kafka now holds {low} up to {high}")
-                ends[topic, partition] = high
             return ends
         except KafkaException as exc:
             raise KafkaUnavailable(str(exc)) from exc
+
+    def _offsets(self, which: OffsetSpec) -> dict[tuple[str, int], int]:
+        asked = {TopicPartition(topic, partition): which for topic, partition in self._next}
+        answers = self._admin.list_offsets(asked, request_timeout=TIMEOUT)
+        return {(at.topic, at.partition): future.result().offset for at, future in answers.items()}
 
     def read_to(self, ends: dict[tuple[str, int], int]) -> Iterator[list[tuple]]:
         """Batches of (system, partition, offset, arrived_at, payload), up to these ends."""
