@@ -167,7 +167,7 @@ trades, 129 planted breaks.
   messages flow. The breaks must be the same as in a run without crashes.
 - **Page check.** Every page is opened in a real browser at four screen sizes, light and dark. The
   numbers on the pages are compared with the database.
-- 278 pytest tests, 18 of them with a real Kafka, and 27 dbt checks on each build. GitHub Actions
+- 279 pytest tests, 18 of them with a real Kafka, and 27 dbt checks on each build. GitHub Actions
   runs them on Linux and Windows with Python 3.11, 3.12 and 3.13, and the Kafka tests on Linux.
 
 **Not tested:** Safari, Firefox, a real phone, a screen reader, a power cut, and Kafka being away
@@ -196,6 +196,20 @@ number, and three open trades then added 100 quintillion each to the totals. The
 To run Airflow on this data, set `$env:LAKEHOUSE_SOURCE = "real"` before `docker compose up`.
 
 `data/` is git-ignored: do not publish the raw files. Downloading is manual on purpose.
+
+## Security
+
+Checked on 29 December 2026:
+
+- **Dependencies:** every Python package that this project installs was compared with the public
+  [OSV](https://osv.dev) list. Pillow, which Streamlit installs, has one open issue without a fix,
+  [CVE-2026-137940](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9). It needs a pixel calculation
+  (`ImageMath`) that this app does not use.
+- **Code and Git history:** the code was scanned with ruff's security rules, and the whole history
+  for passwords, keys and personal data. Nothing needed fixing.
+
+Airflow and Kafka have no login. They are for local use only, and their ports are open only to your
+own computer. The Docker images themselves were not scanned.
 
 ## Design choices and limits
 
