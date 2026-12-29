@@ -4,7 +4,7 @@ import streamlit as st
 import ui
 
 from lakehouse import pictures, report, results
-from lakehouse.wording import exact, explain, short
+from lakehouse.wording import exact, explain, left_out, short
 
 st.title("What did we report, and what do we know now?", anchor=False)
 ui.intro("Choose a group of trades and a day. Every figure below follows.")
@@ -31,7 +31,7 @@ with ui.connect() as con:
         trade = fourth.selectbox(
             "Trade to follow", list(counts),
             format_func=lambda t: f"{t} ({counts[t]} version{'' if counts[t] == 1 else 's'})",
-            help="Up to 50 trades, those with the most kinds of change first.")
+            help="Up to 50 trades, those that changed on the most days first.")
 
         latest = column("SELECT max(valid_from) FROM gold.fct_trade_versions")[0]
         known_on = latest
@@ -53,9 +53,12 @@ with ui.connect() as con:
     with ui.card("then-now", f"{day.day} {day:%B} was reported as {short(figures.original)}. "
                              f"{when} {short(figures.current)}.",
                  f"All {figures.trades:,} {ui.group(asset, currency)} first reported that day. "
-                 "A trade that has ended since still counts, with its last amount."):
+                 "A trade counts as zero from the day it ends."):
         ui.draw(pictures.bridge(figures, currency, now_label))
-        st.markdown(explain(figures.corrections, figures.errors, figures.lifecycle))
+        st.markdown(explain(figures.corrections, figures.errors, figures.ended,
+                            figures.lifecycle))
+        if missing := left_out(figures.unknown_then, figures.unknown_now, now_label):
+            st.html(f'<p class="m">{missing}</p>')
         amount = f"Amount, {currency}"
 
         def change(value):
@@ -65,6 +68,7 @@ with ui.connect() as con:
             ["Reported then", "The total at the end of the first day", exact(figures.original)],
             ["Corrections", "A wrong value was replaced", change(figures.corrections)],
             ["Errors", "The trade should never have been reported", change(figures.errors)],
+            ["Ended", "The trade is over, so it counts as zero", change(figures.ended)],
             ["Real changes", "The trade itself changed. Nothing was wrong",
              change(figures.lifecycle)],
             [now_label, "The sum of the rows above", exact(figures.current)],
@@ -74,13 +78,14 @@ with ui.connect() as con:
                  "All of them are kept, so any past answer can be repeated."):
         rows = []
         for number, version in enumerate(versions):
-            text = pictures.ACTIONS.get(version.action, version.action)
+            text = pictures.event(version)
             if number == 0:
                 text = "First reported"
             elif version.action in pictures.MISTAKES:
                 text = pictures.tag(text, "amb")
             rows.append([ui.day(version.known_from), text,
-                         exact(version.amount, version.currency or "")])
+                         "Unknown" if version.unknown
+                         else exact(version.amount, version.currency or "")])
         st.html(pictures.table(["Known from", "What happened", "Notional"], rows, {"Notional"},
                                "Versions of the trade"))
 
@@ -95,6 +100,7 @@ with ui.connect() as con:
     with st.expander(f"All active trades, as known at the end of {ui.day(known_on)}"):
         known = con.execute(report.AS_OF_SQL, {"day": known_on}).fetchall()
         st.html(pictures.table(
-            ["Asset class", "Trades", "Notional"],
-            [[ui.asset(row[0]), f"{row[2]:,}", exact(row[3], row[1] or "")] for row in known],
-            {"Trades", "Notional"}, "All active trades"))
+            ["Asset class", "Trades", "Left out, amount unknown", "Notional"],
+            [[ui.asset(row[0]), f"{row[2]:,}", f"{row[4]:,}", exact(row[3], row[1] or "")]
+             for row in known],
+            {"Trades", "Left out, amount unknown", "Notional"}, "All active trades"))

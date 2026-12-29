@@ -18,10 +18,21 @@ ACTIONS = {
     "EROR": "Reported in error", "REVI": "Brought back", "PRTO": "Moved here",
 }
 MISTAKES = ("CORR", "EROR")
+# Messages about a trade that is already over. They change nothing in any total.
+LATE = {"MODI": "Late change", "CORR": "Late correction"}
 
 
 class Html(str):
     """Text that is already HTML. Everything else is escaped."""
+
+
+def event(version: Version) -> str:
+    name = ACTIONS.get(version.action, version.action)
+    return name if version.status == "ACTIVE" else LATE.get(version.action, name)
+
+
+def _amount(version: Version) -> str:
+    return "Unknown" if version.unknown and version.status == "ACTIVE" else short(version.amount)
 
 
 def _day(value: date) -> str:
@@ -54,7 +65,7 @@ def timeline(versions: list[Version], last: date, asked: date, width: int = 620)
     answer = next(v for v, end in shown if v.known_from <= asked <= end)
     question = f"You ask: what did we know on {_day(asked)}?"
     label = (f"One trade, {len(shown)} version{'' if len(shown) == 1 else 's'}. "
-             f"On {_day(asked)} the answer was {short(answer.amount)}.")
+             f"On {_day(asked)} the answer was {'unknown' if answer.unknown else _amount(answer)}.")
 
     def look(version):
         kind, fill, ink = "version", "var(--seg)", "var(--segi)"
@@ -62,9 +73,8 @@ def timeline(versions: list[Version], last: date, asked: date, width: int = 620)
             kind, fill, ink = "asked", "var(--hot)", "var(--hink)"
         elif version.action in MISTAKES:
             fill, ink = "var(--fix)", "var(--hink)"
-        text = "First reported" if version is versions[0] else ACTIONS.get(
-            version.action, version.action)
-        return kind, fill, ink, short(version.amount), text
+        text = "First reported" if version is versions[0] else event(version)
+        return kind, fill, ink, _amount(version), text
 
     def tip(version):
         *_, amount, text = look(version)
@@ -78,12 +88,14 @@ def timeline(versions: list[Version], last: date, asked: date, width: int = 620)
         return 20 + unit * (day - first).days
 
     wide = [_text(20, 24, 14, "var(--hm)", question),
-            _text(20, 62, 32, "var(--hi)", short(answer.amount), bold=True),
-            _text(20 + 19 * len(short(answer.amount)) + 16, 62, 15, "var(--hm)",
+            _text(20, 62, 32, "var(--hi)", _amount(answer), bold=True),
+            _text(20 + 19 * len(_amount(answer)) + 16, 62, 15, "var(--hm)",
                   "for this one trade")]
     marker = across(asked) + unit / 2
     clear = True  # may the marker's line cross the block without touching its text?
     ticks_end = 0.0
+    end_label = f"{last.day} {last:%b}"
+    ticks_limit = width - 24 - 7.5 * len(end_label) - 8 if last > first else width
     for version, end in shown:
         kind, fill, ink, amount, text = look(version)
         x = across(version.known_from)
@@ -102,19 +114,19 @@ def timeline(versions: list[Version], last: date, asked: date, width: int = 620)
         days = str(version.known_from.day)
         if version is shown[0][0] or version.known_from.day == 1:
             days = f"{version.known_from.day} {version.known_from:%b}"
-        if x >= ticks_end and (x < width - 80 or version is shown[0][0]):
+        if x >= ticks_end and x + 7.5 * len(days) <= ticks_limit:
             wide.append(_text(x, 208, 13, "var(--hm)", days))
             ticks_end = x + 7.5 * len(days) + 8
     if last > first:
-        wide.append(_text(width - 24, 208, 13, "var(--hm)", f"{last.day} {last:%b}", anchor="end"))
+        wide.append(_text(width - 24, 208, 13, "var(--hm)", end_label, anchor="end"))
     wide += [f'<path d="M{marker:.1f} 78V{194 if clear else 112}" stroke="var(--mark)" '
              'stroke-width="2"/>',
              f'<circle cx="{marker:.1f}" cy="78" r="6" fill="var(--mark)"/>']
 
     # Phone: top to bottom, one row for each version, so the text can be large.
     narrow = [_text(0, 16, 14.5, "var(--hm)", question),
-              _text(0, 54, 32, "var(--hi)", short(answer.amount), bold=True),
-              _text(19 * len(short(answer.amount)) + 12, 54, 14.5, "var(--hm)",
+              _text(0, 54, 32, "var(--hi)", _amount(answer), bold=True),
+              _text(19 * len(_amount(answer)) + 12, 54, 14.5, "var(--hm)",
                     "for this one trade")]
     y = 74.0
     for version, end in shown:
@@ -129,8 +141,8 @@ def timeline(versions: list[Version], last: date, asked: date, width: int = 620)
                          f"{version.known_from.day} {version.known_from:%b}")]
         if kind == "asked":
             at = y + height * ((asked - version.known_from).days + 0.5) / days
-            narrow += [f'<path d="M50 {at:.1f}H66" stroke="var(--mark)" stroke-width="2"/>',
-                       f'<circle cx="50" cy="{at:.1f}" r="5" fill="var(--mark)"/>']
+            narrow += [f'<path d="M56 {at:.1f}H66" stroke="var(--mark)" stroke-width="2"/>',
+                       f'<circle cx="55" cy="{at:.1f}" r="5" fill="var(--mark)"/>']
         y += height + 4
     return (_svg("wide", width, 214, label, wide) + _svg("narrow", 307, y, label, narrow))
 
@@ -139,11 +151,13 @@ def bridge(figures: ThenAndNow, currency: str, now_label: str) -> str:
     """From the reported figure to the known one. Each step starts where the one before ended."""
     after_corrections = figures.original + figures.corrections
     after_errors = after_corrections + figures.errors
+    after_ended = after_errors + figures.ended
     steps = [
         ("Reported then", "grey", Decimal(0), figures.original, short(figures.original)),
         ("Corrections", "amb", figures.original, figures.corrections, signed(figures.corrections)),
         ("Errors", "amb", after_corrections, figures.errors, signed(figures.errors)),
-        ("Real changes", "grey", after_errors, figures.lifecycle, signed(figures.lifecycle)),
+        ("Ended", "grey", after_errors, figures.ended, signed(figures.ended)),
+        ("Real changes", "grey", after_ended, figures.lifecycle, signed(figures.lifecycle)),
         (now_label, "acc", Decimal(0), figures.current, short(figures.current)),
     ]
     edges = [edge for _, _, start, size, _ in steps for edge in (start, start + size)]
@@ -209,8 +223,9 @@ def two_answers(sides: list[tuple[str, str, str, str]], tag_html: str) -> str:
         for left, left_value, right, right_value in sides)
 
 
-def table(headers: list[str], rows: list, numeric: set[str], label: str) -> str:
-    """Numbers stand on the right, with their headers. A long table scrolls in its own box."""
+def table(headers: list[str], rows: list, numeric: set[str], label: str, whole=False) -> str:
+    """Numbers stand on the right, with their headers. A long table scrolls in its own box, unless
+    the reader asked for the whole of it."""
     def align(name):
         return ' class="num"' if name in numeric else ""
 
@@ -220,7 +235,7 @@ def table(headers: list[str], rows: list, numeric: set[str], label: str) -> str:
 
     head = "".join(f'<th scope="col"{align(h)}>{escape(h)}</th>' for h in headers)
     body = "".join("<tr>" + "".join(map(cell, headers, row)) + "</tr>" for row in rows)
-    long = " long" if len(rows) > 12 else ""
+    long = " long" if len(rows) > 12 and not whole else ""
     return (f'<div class="scroll{long}" role="region" tabindex="0" aria-label="{escape(label)}">'
             f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>")
 

@@ -15,6 +15,7 @@ select
     try_cast("Expiration Date" as date) as expiration_date,
     nullif(trim("Notional amount-Leg 1"), '') as notional_raw,
     {{ to_number('"Notional amount-Leg 1"') }} as notional,
+    {{ is_unknown_amount('"Notional amount-Leg 1"') }} as is_notional_unknown,
     coalesce(trim("Notional amount-Leg 1") like '%+', false) as is_notional_capped,
     upper(nullif(trim("Notional currency-Leg 1"), '')) as currency,
     {{ to_number('"Notional quantity-Leg 1"') }} as quantity,

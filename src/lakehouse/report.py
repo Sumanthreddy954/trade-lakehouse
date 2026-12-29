@@ -11,36 +11,29 @@ from lakehouse.config import Paths
 # valid_to is exclusive. A version replaced on the day it arrived has
 # valid_from = valid_to, so it matches no date: it was never the end-of-day truth.
 AS_OF_SQL = """
-SELECT asset_class, currency, count(*) AS trades, sum(effective_notional) AS notional
+SELECT asset_class, currency, count(*) AS trades, sum(effective_notional) AS notional,
+       sum(is_notional_unknown::INT)::INT AS trades_unknown
 FROM gold.fct_trade_versions
 WHERE valid_from <= $day AND (valid_to IS NULL OR valid_to > $day)
   AND trade_status = 'ACTIVE'
 GROUP BY ALL ORDER BY ALL
 """
 
-# The same split as gold.rpt_restatements, but as it was known at the end of any day.
+# The same sums as gold.rpt_restatements, but as they were known at the end of any day.
 THEN_AND_NOW_SQL = """
-WITH versions AS (
-    SELECT
-        *,
-        min(valid_from) OVER (PARTITION BY trade_id) AS report_date,
-        first_value(currency) OVER trade AS first_currency,
-        effective_notional - coalesce(lag(effective_notional) OVER trade, 0) AS change
-    FROM gold.fct_trade_versions
-    WHERE NOT is_orphan
-    WINDOW trade AS (PARTITION BY trade_id ORDER BY version_number)
-)
 SELECT
     count(DISTINCT trade_id),
-    coalesce(sum(change) FILTER (WHERE valid_from = report_date), 0),
-    coalesce(sum(change) FILTER (WHERE valid_from > report_date AND action_type = 'CORR'), 0),
-    coalesce(sum(change) FILTER (WHERE valid_from > report_date AND action_type = 'EROR'), 0),
-    coalesce(sum(change) FILTER (
-        WHERE valid_from > report_date AND action_type NOT IN ('CORR', 'EROR')), 0),
-    coalesce(sum(change), 0)
-FROM versions
-WHERE report_date = $day AND asset_class = $asset AND first_currency = $currency
-  AND valid_from <= $known_on
+    coalesce(sum(change) FILTER (WHERE step = 'reported'), 0),
+    coalesce(sum(change) FILTER (WHERE step = 'correction'), 0),
+    coalesce(sum(change) FILTER (WHERE step = 'error'), 0),
+    coalesce(sum(change) FILTER (WHERE step = 'ended'), 0),
+    coalesce(sum(change) FILTER (WHERE step = 'real_change'), 0),
+    coalesce(sum(change), 0),
+    coalesce(sum(unknown_change) FILTER (WHERE step = 'reported'), 0)::INT,
+    coalesce(sum(unknown_change), 0)::INT
+FROM gold.fct_notional_changes
+WHERE first_reported_on = $day AND asset_class = $asset AND currency = $currency
+  AND known_from <= $known_on
 """
 
 
@@ -52,18 +45,23 @@ class Version:
     action: str
     amount: Decimal
     currency: str | None = None
+    status: str = "ACTIVE"
+    unknown: bool = False
 
 
 @dataclass(frozen=True)
 class ThenAndNow:
-    """original + corrections + errors + lifecycle = current"""
+    """original + corrections + errors + ended + lifecycle = current"""
 
     trades: int
     original: Decimal
     corrections: Decimal
     errors: Decimal
+    ended: Decimal
     lifecycle: Decimal
     current: Decimal
+    unknown_then: int = 0  # trades left out of the original, because their amount is unknown
+    unknown_now: int = 0
 
 
 def then_and_now(con, day: date, asset: str, currency: str, known_on: date) -> ThenAndNow:
@@ -72,21 +70,23 @@ def then_and_now(con, day: date, asset: str, currency: str, known_on: date) -> T
 
 
 def trades_of_group(con, day: date, asset: str, currency: str) -> list[tuple[str, int]]:
-    """Up to 50 trades with their number of versions. Those with the most kinds of change first."""
+    """Up to 50 trades with their number of versions. Those that changed on the most days first."""
     return con.execute("""
         SELECT trade_id, count(*) FROM (
-            SELECT *, min(valid_from) OVER (PARTITION BY trade_id) AS report_date,
-                   first_value(currency) OVER (PARTITION BY trade_id ORDER BY version_number) AS c
-            FROM gold.fct_trade_versions WHERE NOT is_orphan)
-        WHERE report_date = $day AND asset_class = $asset AND c = $currency
-        GROUP BY 1 ORDER BY count(DISTINCT action_type) DESC, count(*) DESC, 1 LIMIT 50""",
+            SELECT * FROM gold.fct_trade_versions WHERE trade_id IN (
+                SELECT trade_id FROM gold.fct_notional_changes
+                WHERE first_reported_on = $day AND asset_class = $asset AND currency = $currency))
+        GROUP BY 1
+        ORDER BY count(DISTINCT valid_from) DESC, count(DISTINCT action_type) DESC, count(*) DESC, 1
+        LIMIT 50""",
         {"day": day, "asset": asset, "currency": currency}).fetchall()
 
 
 def trade_history(con, trade_id: str) -> list[Version]:
     return [Version(*row) for row in con.execute(
-        "SELECT valid_from, action_type, effective_notional, currency FROM gold.fct_trade_versions "
-        "WHERE trade_id = $trade ORDER BY version_number", {"trade": trade_id}).fetchall()]
+        "SELECT valid_from, action_type, effective_notional, currency, trade_status, "
+        "is_notional_unknown FROM gold.fct_trade_versions WHERE trade_id = $trade "
+        "ORDER BY version_number", {"trade": trade_id}).fetchall()]
 
 
 def connect(paths: Paths) -> duckdb.DuckDBPyConnection:

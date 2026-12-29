@@ -3,7 +3,17 @@ from decimal import Decimal
 import pytest
 
 from lakehouse.live.recording import replay
-from lakehouse.wording import MINUS, amount, duration, exact, explain, short, signed, two_sides
+from lakehouse.wording import (
+    MINUS,
+    amount,
+    duration,
+    exact,
+    explain,
+    left_out,
+    short,
+    signed,
+    two_sides,
+)
 
 
 @pytest.mark.parametrize("number, text", [
@@ -31,15 +41,33 @@ def test_signs_and_exact_values():
     (0, 0, "**Corrections and errors did not change the total.**"),
 ])
 def test_mistakes_are_a_net_figure_and_never_a_share_of_the_difference(corrections, errors, start):
-    for lifecycle in (0, 411, -411):  # real changes must never be counted as mistakes
-        assert explain(corrections, errors, lifecycle).startswith(start)
-    assert " of the " not in explain(corrections, errors, -411)
+    # Ended trades and real changes must never be counted as mistakes.
+    for ended, lifecycle in ((0, 0), (0, 411), (-90, 0), (-90, -411)):
+        assert explain(corrections, errors, ended, lifecycle).startswith(start)
+    assert " of the " not in explain(corrections, errors, -90, -411)
 
 
 def test_real_changes_are_not_called_mistakes():
-    assert "raised the total by 411. That is normal" in explain(0, 0, 411)
-    assert "lowered the total by 411. That is normal" in explain(0, 0, -411)
-    assert explain(5, 0, 0).endswith("Real changes to the trades did not move it.")
+    assert "raised the total by 411. That is normal" in explain(0, 0, 0, 411)
+    assert "lowered the total by 411. That is normal" in explain(0, 0, 0, -411)
+    assert explain(5, 0, 0, 0).endswith("Ended trades and real changes did not move it.")
+
+
+def test_ended_trades_are_named_apart_from_real_changes():
+    assert explain(0, 0, -90, 0).endswith(
+        "Trades that ended lowered the total by 90. That is normal and not a mistake.")
+    assert explain(0, 0, -90, 411).endswith(
+        "Trades that ended lowered the total by 90. Real changes to the trades raised the total by "
+        "411. Both are normal and not mistakes.")
+
+
+def test_a_total_says_how_many_trades_it_leaves_out():
+    assert left_out(0, 0, "Known now") == ""
+    assert left_out(1, 0, "Known now") == (
+        "Left out because the amount is unknown: 1 trade in Reported then.")
+    assert left_out(2, 1, "Known 7 Jan") == (
+        "Left out because the amount is unknown: 2 trades in Reported then, "
+        "1 trade in Known 7 Jan.")
 
 
 def test_durations():

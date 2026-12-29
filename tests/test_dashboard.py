@@ -73,17 +73,17 @@ def test_every_page_works_without_kafka(folder, name):
 
 def test_overview_matches_the_database_and_the_results_file(folder):
     app = open_page("overview")
-    day, original, corrections, errors, lifecycle, current = ask(folder, """
-        SELECT report_date, original_notional, correction_change, error_change, lifecycle_change,
-               current_notional
+    day, original, corrections, errors, ended, lifecycle, current = ask(folder, """
+        SELECT report_date, original_notional, correction_change, error_change, ended_change,
+               lifecycle_change, current_notional
         FROM gold.rpt_restatements WHERE asset_class = 'RATES' AND currency = 'USD'
         ORDER BY report_date LIMIT 1""")[0]
     page = text(app)
     assert (f"{day.day} {day:%B} was reported as {short(original)}. Today it is {short(current)}. "
-            f"US dollar rates trades. {brief(corrections, errors, lifecycle)}") in page
+            f"US dollar rates trades. {brief(corrections, errors, ended, lifecycle)}") in page
     assert (f"Reported then {short(original)} Corrections {signed(corrections)} "
-            f"Errors {signed(errors)} Real changes {signed(lifecycle)} Known now {short(current)}"
-            ) in page
+            f"Errors {signed(errors)} Ended {signed(ended)} Real changes {signed(lifecycle)} "
+            f"Known now {short(current)}") in page
     measured = results.load()
     stops, real = measured["recovery"], measured["real_data"]
     assert f"Force-stopped {stops['forced_stops']} times" in page
@@ -106,12 +106,13 @@ def test_overview_timeline_shows_a_trade_from_the_database(folder):
                                                       INTERVAL 1 DAY) AS days(day)
         WHERE valid_from <= day AND (valid_to IS NULL OR valid_to > day)""")}
     assert (day, amount) in known
+    assert amount != "0"  # an ended trade is a poor first example
 
 
 def test_time_travel_figures_match_the_gold_report_for_every_group(folder):
     groups = ask(folder, """
         SELECT report_date, asset_class, currency, trades, original_notional, correction_change,
-               error_change, lifecycle_change, current_notional
+               error_change, ended_change, lifecycle_change, current_notional
         FROM gold.rpt_restatements WHERE currency IS NOT NULL""")
     assert len(groups) > 10
     latest = ask(folder, "SELECT max(valid_from) FROM gold.fct_trade_versions")[0][0]
@@ -119,7 +120,7 @@ def test_time_travel_figures_match_the_gold_report_for_every_group(folder):
         for day, asset, currency, *figures in groups:
             found = report.then_and_now(con, day, asset, currency, latest)
             assert [found.trades, found.original, found.corrections, found.errors,
-                    found.lifecycle, found.current] == figures
+                    found.ended, found.lifecycle, found.current] == figures
 
 
 def test_time_travel_shows_the_chosen_group_and_day(folder):
@@ -140,12 +141,11 @@ def test_time_travel_shows_the_chosen_group_and_day(folder):
         # An independent way to the same figure: the versions in force at the end of that day.
         known = ask(folder, """
             WITH firsts AS (
-                SELECT trade_id, min(valid_from) AS day,
-                       arg_min(currency, version_number) AS currency
+                SELECT trade_id, min(valid_from) AS day
                 FROM gold.fct_trade_versions WHERE NOT is_orphan GROUP BY 1)
-            SELECT sum(v.effective_notional)
+            SELECT coalesce(sum(v.effective_notional), 0)
             FROM gold.fct_trade_versions v JOIN firsts USING (trade_id)
-            WHERE firsts.day = ? AND v.asset_class = ? AND firsts.currency = ? AND NOT v.is_orphan
+            WHERE firsts.day = ? AND v.asset_class = ? AND v.currency = ? AND NOT v.is_orphan
               AND v.valid_from <= ? AND (v.valid_to IS NULL OR v.valid_to > ?)""",
                     day, asset, currency, known_on, known_on)[0][0]
         page = text(app)
@@ -158,13 +158,13 @@ def test_time_travel_shows_the_chosen_group_and_day(folder):
 def test_time_travel_shows_each_step_exactly(folder):
     app = open_page("time_travel")
     steps = ask(folder, """
-        SELECT original_notional, correction_change, error_change, lifecycle_change,
-               current_notional
+        SELECT original_notional, correction_change, error_change, ended_change,
+               lifecycle_change, current_notional
         FROM gold.rpt_restatements WHERE asset_class = 'RATES' AND currency = 'USD'
         ORDER BY report_date LIMIT 1""")[0]
     shown = [row[2].lstrip("+") for row in rows(app, "Exact amounts")]
     assert shown == [exact(n) for n in steps]
-    assert explain(*steps[1:4]).replace("**", "") in text(app).replace("**", "")
+    assert explain(*steps[1:5]).replace("**", "") in text(app).replace("**", "")
     speed = results.load()["as_of_ms"]["stored_date_ranges"]
     assert re.search(rf"in {speed} ms Measured on my laptop with synthetic data", text(app))
 
@@ -172,11 +172,40 @@ def test_time_travel_shows_each_step_exactly(folder):
 def test_time_travel_follows_one_trade(folder):
     app = open_page("time_travel")
     trade = app.selectbox[3].value
-    history = ask(folder, "SELECT effective_notional, currency FROM gold.fct_trade_versions "
-                          "WHERE trade_id = ? ORDER BY version_number", trade)
+    history = ask(folder, "SELECT effective_notional, currency, is_notional_unknown FROM "
+                          "gold.fct_trade_versions WHERE trade_id = ? "
+                          "ORDER BY version_number", trade)
     assert len(history) > 1
     assert [row[2] for row in rows(app, "Versions of the trade")] == [
-        exact(n, c or "") for n, c in history]
+        "Unknown" if unknown else exact(n, c or "")
+        for n, c, unknown in history]
+
+
+def test_an_unknown_amount_is_said_to_be_unknown(folder):
+    """The official code is all nines. No page may show it as a number."""
+    trade, day, asset, currency = ask(folder, """
+        SELECT trade_id, first_reported_on, asset_class, currency FROM gold.fct_notional_changes
+        WHERE unknown_change = -1 ORDER BY ALL LIMIT 1""")[0]
+    app = open_page("time_travel")
+    app.selectbox[0].set_value(day).run()
+    app.selectbox[1].set_value(asset).run()
+    app.selectbox[2].set_value(currency).run()
+    app.selectbox[3].set_value(trade).run()
+    app.select_slider[0].set_value(day).run()
+    assert f"what did we know on {day.day} {day:%B}? Unknown for this one trade" in text(app)
+    history = rows(app, "Versions of the trade")
+    assert history[0][2] == "Unknown" and history[1][2].endswith(f" {currency}")
+    then = ask(folder, """
+        SELECT trades_unknown_then FROM gold.rpt_restatements
+        WHERE report_date = ? AND asset_class = ? AND currency = ?""", day, asset, currency)[0][0]
+    assert f"Left out because the amount is unknown: {then} trade" in text(app)
+    count = ask(folder, """SELECT count(*) FROM gold.fct_trade_versions
+                WHERE is_current AND trade_status = 'ACTIVE' AND is_notional_unknown""")[0][0]
+    assert count > 0
+    assert f"{count} open trades have an unknown amount" in text(open_page("data_quality"))
+    for page in [app, *map(open_page, PAGES)]:
+        assert not re.search(r"99,?999,?999,?999,?999|100,?000,?000,?000,?000|100,000,000T",
+                             html(page))
 
 
 def test_data_quality_matches_the_database(folder):
@@ -195,7 +224,14 @@ def test_data_quality_matches_the_database(folder):
     shown = sorted(int(row[2].replace(",", "")) for row in rows(app, "Reasons"))
     assert shown == sorted(n for _, n in ask(
         folder, "SELECT reason, sum(failures)::INT FROM gold.rpt_data_quality GROUP BY 1"))
+    count = ask(folder, "SELECT count(*) FROM gold.rpt_reconciliation")[0][0]
+    assert count > 10 == len(rows(app, "Row counts for each file"))
+    assert f"The first 10 of {count} files, oldest first." in page
+    show = next(b for b in app.button if b.label == f"Show all {count} files")
+    show.click().run()
+    assert f"All {count} files, oldest first." in text(app)
     files = rows(app, "Row counts for each file")
+    assert len(files) == count
     assert sum(int(row[2].replace(",", "")) for row in files) == received
 
 
@@ -215,6 +251,20 @@ def test_data_quality_keeps_the_counts_apart_and_says_when_rows_are_missing(fold
             ) in text(app)
     assert app.title[0].value == "2 rows are not accounted for."
     assert "2 rows unexplained" in text(app)
+    assert not any("Show all" in b.label for b in app.button)  # one file: nothing is hidden
+
+
+def test_a_file_with_missing_rows_is_never_hidden(folder):
+    with duckdb.connect(str(folder / "sample" / "lakehouse.duckdb")) as con:
+        con.execute("""
+            CREATE TABLE gold.changed AS SELECT * REPLACE (
+                CASE WHEN source_file = max(source_file) OVER () THEN 3 ELSE 0 END AS row_break)
+            FROM gold.rpt_reconciliation""")
+        con.execute("DROP TABLE gold.rpt_reconciliation")
+        con.execute("ALTER TABLE gold.changed RENAME TO rpt_reconciliation")
+    app = open_page("data_quality")
+    assert rows(app, "Row counts for each file")[0][-1] == "3"
+    assert "Files with missing rows come first" in text(app)
 
 
 def test_the_recording_gives_exactly_the_planted_breaks():
@@ -309,7 +359,7 @@ def test_a_detector_that_never_finished_a_check_shows_no_results(folder):
 @pytest.mark.parametrize("name", ["overview", "time_travel"])
 def test_pages_without_trades_say_so(folder, name):
     with duckdb.connect(str(folder / "sample" / "lakehouse.duckdb")) as con:
-        for table in ("fct_trade_versions", "rpt_restatements"):
+        for table in ("fct_trade_versions", "fct_notional_changes", "rpt_restatements"):
             con.execute(f"CREATE TABLE empty AS SELECT * FROM gold.{table} LIMIT 0")
             kind = con.execute("SELECT table_type FROM information_schema.tables "
                                f"WHERE table_name = '{table}'").fetchall()[0][0]

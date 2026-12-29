@@ -5,7 +5,7 @@ import ui
 
 from lakehouse import pictures, report, results
 from lakehouse.live import matcher, recording
-from lakehouse.wording import brief, short, two_sides
+from lakehouse.wording import brief, left_out, short, two_sides
 
 pages = st.session_state.pages
 measured = results.load()
@@ -32,9 +32,10 @@ with ui.connect() as con:
     trade = report.trades_of_group(con, day, asset, currency)[0][0]
     versions = report.trade_history(con, trade)
 
-# Ask about the middle of the longest time one answer stood.
+# Ask about the middle of the longest time one amount stood. An ended trade is only a zero.
 ends = [v.known_from for v in versions[1:]] + [latest]
-longest = max(range(len(versions)), key=lambda i: ends[i] - versions[i].known_from)
+longest = max(range(len(versions)),
+              key=lambda i: (versions[i].amount > 0, ends[i] - versions[i].known_from))
 start = versions[longest].known_from
 asked = start + timedelta(days=(ends[longest] - start).days // 2)
 
@@ -60,8 +61,11 @@ with left, ui.card(
         f"{day.day} {day:%B} was reported as {short(figures.original)}. "
         f"Today it is {short(figures.current)}.",
         f"{ui.group(asset, currency)}. "
-        f"{brief(figures.corrections, figures.errors, figures.lifecycle)}", "stretch"):
+        + brief(figures.corrections, figures.errors, figures.ended, figures.lifecycle),
+        "stretch"):
     ui.draw(pictures.bridge(figures, currency, "Known now"))
+    if missing := left_out(figures.unknown_then, figures.unknown_now, "Known now"):
+        st.html(f'<p class="m">{missing}</p>')
     st.page_link(pages["time_travel"], label="Explore in Time travel →")
 with right, ui.card("stops", f"Force-stopped {recovery['forced_stops']} times, nothing lost",
                     "Each block is one forced stop of the live detector.", "stretch"):

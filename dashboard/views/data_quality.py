@@ -51,7 +51,9 @@ with ui.connect() as con:
     files = con.execute("""
         SELECT report_date, asset_class, source_rows, accepted_rows, quarantined_rows,
                duplicate_rows, row_break
-        FROM gold.rpt_reconciliation ORDER BY 1, 2""").fetchall()
+        FROM gold.rpt_reconciliation ORDER BY row_break <> 0 DESC, 1, 2""").fetchall()
+    unknown = con.execute("SELECT count(*) FROM gold.fct_trade_versions WHERE is_current "
+                          "AND trade_status = 'ACTIVE' AND is_notional_unknown").fetchone()[0]
 
 if reasons:
     both = sum(n for _, n in reasons) != totals["quarantined"]
@@ -65,9 +67,30 @@ if reasons:
 else:
     ui.card("reasons", "No rows were set aside", "No row broke a rule.")
 
-with ui.card("files", "File by file"):
+FIRST = 10
+
+
+def switch():
+    st.session_state.all_files = not st.session_state.get("all_files")
+
+
+whole = len(files) <= FIRST or st.session_state.get("all_files", False)
+shown = files if whole else files[:FIRST]
+who = "No open trade has" if not unknown else (
+    "1 open trade has" if unknown == 1 else f"{unknown:,} open trades have")
+with ui.card("unknown", f"{who} an unknown amount",
+             "The file says that the amount was not available yet. Such a trade is kept, and every "
+             "total leaves it out until the amount arrives."):
+    pass
+
+with ui.card("files", "File by file",
+             f"{'All' if whole else f'The first {FIRST} of'} {len(files)} files, oldest first."
+             + (" Files with missing rows come first." if missing else "")):
     names = ["Received", "Accepted", "Set aside", "Duplicates", "Unexplained"]
     st.html(pictures.table(
         ["Report date", "Asset class", *names],
-        [[ui.day(row[0]), ui.asset(row[1]), *(f"{n:,}" for n in row[2:])] for row in files],
-        set(names), "Row counts for each file"))
+        [[ui.day(row[0]), ui.asset(row[1]), *(f"{n:,}" for n in row[2:])] for row in shown],
+        set(names), "Row counts for each file", whole=True))
+    if len(files) > FIRST:
+        st.button(f"Show only {FIRST}" if whole else f"Show all {len(files)} files",
+                  on_click=switch)

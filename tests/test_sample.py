@@ -4,7 +4,7 @@ import zipfile
 import duckdb
 import pytest
 
-from lakehouse import ingest, sample
+from lakehouse import ingest, results, sample
 from lakehouse.config import Paths
 
 
@@ -18,7 +18,7 @@ def test_sample_files_are_identical_on_every_platform(tmp_path):
     sample.generate(paths, days=2, trades_per_day=20, seed=7)
     content = b"".join(p.read_bytes() for p in sorted(paths.landing.glob("*.zip")))
     assert hashlib.sha256(content).hexdigest() == (
-        "1e9bd1ae52effbfdd72771d0d7911a588c01fd6aa81635289595e58e2b3f7f2a"
+        "3aa16402d8345454cf269ff4a54855951e6382e10a15cc67825e82490497196c"
     )
 
 
@@ -48,11 +48,16 @@ def test_a_code_update_never_mixes_old_and_new_sample_files(tmp_path):
 
 def test_the_default_sample_always_has_the_same_rows_and_is_loaded_once(tmp_path):
     paths = Paths(tmp_path)
+    demo = results.load()["demo_sample"]
     for _ in range(2):
-        assert sample.generate(paths)["rows"] == 18_943
-        results = ingest.ingest_all(paths)
-    assert {r.status for r in results} == {"skipped"}
-    assert loaded_rows(paths) == 18_943
+        truth = sample.generate(paths)
+        assert truth["rows"] == demo["rows"]
+        assert sum(truth["quarantined"].values()) == demo["set_aside"]
+        assert truth["duplicates"] == demo["duplicates"]
+        loaded = ingest.ingest_all(paths)
+    assert {r.status for r in loaded} == {"skipped"}
+    assert loaded_rows(paths) == demo["rows"] == (
+        demo["accepted"] + demo["set_aside"] + demo["duplicates"])
 
 
 def test_the_sample_generator_refuses_the_real_data_folder(tmp_path):

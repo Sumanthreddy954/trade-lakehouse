@@ -35,7 +35,7 @@ def _moved(amount) -> str:
     return f"{'raised' if amount > 0 else 'lowered'} the total by"
 
 
-def explain(corrections, errors, lifecycle) -> str:
+def explain(corrections, errors, ended, lifecycle) -> str:
     """Why the total moved. Corrections and errors can pull in opposite directions, so together
     they are a net figure, not the size of all mistakes."""
     parts = []
@@ -56,21 +56,20 @@ def explain(corrections, errors, lifecycle) -> str:
         first = f"**{cause} {_moved(mistakes)} {short(abs(mistakes))}.**"
     else:
         first = "**Corrections and errors did not change the total.**"
-    if lifecycle:
-        second = (f"Real changes to the trades {_moved(lifecycle)} {short(abs(lifecycle))}. "
-                  "That is normal and not a mistake.")
-    else:
-        second = "Real changes to the trades did not move it."
-    return f"{first} {second}"
+    normal = [f"{cause} {_moved(change)} {short(abs(change))}." for cause, change in (
+        ("Trades that ended", ended), ("Real changes to the trades", lifecycle)) if change]
+    normal.append(("Ended trades and real changes did not move it.", "That is normal and not a "
+                   "mistake.", "Both are normal and not mistakes.")[len(normal)])
+    return " ".join([first, *normal])
 
 
-def brief(corrections, errors, lifecycle) -> str:
+def brief(corrections, errors, ended, lifecycle) -> str:
     """The same as explain, in one short sentence."""
     def moved(amount):
         return f"{'raised' if amount > 0 else 'lowered'} it by"
 
     mistakes = corrections + errors
-    if not (corrections or errors or lifecycle):
+    if not (corrections or errors or ended or lifecycle):
         return "The total has not changed since."
     if corrections and errors:
         first = (f"Mistakes {moved(mistakes)} a net {short(abs(mistakes))}" if mistakes
@@ -80,11 +79,18 @@ def brief(corrections, errors, lifecycle) -> str:
         first = f"{cause} {moved(mistakes)} {short(abs(mistakes))}"
     else:
         first = "Mistakes did not change it"
-    if not lifecycle:
-        return f"{first}."
-    if mistakes and (mistakes > 0) == (lifecycle > 0):
+    if not ended and mistakes and lifecycle and (mistakes > 0) == (lifecycle > 0):
         return f"{first}; the rest really changed."
-    return f"{first}; real changes {moved(lifecycle)} {short(abs(lifecycle))}."
+    return "; ".join([first] + [f"{cause} {moved(change)} {short(abs(change))}" for cause, change in
+                                (("ended trades", ended), ("real changes", lifecycle)) if change]
+                     ) + "."
+
+
+def left_out(then: int, now: int, now_label: str) -> str:
+    """A total must say how many trades it does not contain."""
+    parts = [f"{count:,} trade{'' if count == 1 else 's'} in {name}"
+             for count, name in ((then, "Reported then"), (now, now_label)) if count]
+    return f"Left out because the amount is unknown: {', '.join(parts)}." if parts else ""
 
 
 def duration(milliseconds: int) -> str:

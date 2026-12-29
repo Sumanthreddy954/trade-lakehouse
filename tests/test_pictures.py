@@ -1,5 +1,6 @@
 """The pictures are text, so what they say can be checked without a browser."""
 
+import itertools
 import re
 from datetime import date
 from decimal import Decimal
@@ -74,11 +75,52 @@ def test_timeline_never_shows_a_label_without_its_amount(width):
         assert len(re.findall("<text", block)) != 1 or 'font-size="19"' in block
 
 
+def test_timeline_dates_never_touch_each_other():
+    for width, day in itertools.product(range(500, 1100, 20), range(13, 17)):
+        versions = [TRADE[0], Version(date(2026, 1, day), "CORR", Decimal(5))]
+        wide, _ = split(pictures.timeline(versions, LAST, LAST, width=width))
+        ends = 0.0
+        for x, anchor, label in re.findall(
+                r'<text x="([\d.]+)" y="208.0"[^>]*?( text-anchor="end")?>([^<]+)<', wide):
+            start = float(x) - (7.5 * len(label) if anchor else 0)
+            assert start >= ends, (width, day)
+            ends = start + 7.5 * len(label)
+        assert ends > 0
+
+
+def test_timeline_marker_on_a_phone_does_not_touch_the_date():
+    _, narrow = split(pictures.timeline(TRADE, LAST, LAST))
+    x, radius = re.search(r'<circle cx="([\d.]+)" cy="[\d.]+" r="([\d.]+)"', narrow).groups()
+    assert float(x) - float(radius) >= 7.7 * len("16 Jan")
+
+
 def test_timeline_leaves_out_a_version_replaced_on_the_same_day():
     versions = [TRADE[0], Version(DAY, "CORR", Decimal(7_000_000)), TRADE[1]]
     html = pictures.timeline(versions, LAST, DAY)
     assert "5.86M" not in words(html)
     assert "7.00M" in words(html)
+
+
+def test_an_ended_trade_is_shown_as_zero_and_a_late_message_does_not_look_like_a_new_start():
+    versions = [TRADE[0], Version(date(2026, 1, 7), "TERM", Decimal(0), "USD", "TERMINATED"),
+                Version(date(2026, 1, 9), "MODI", Decimal(0), "USD", "TERMINATED")]
+    html = pictures.timeline(versions, LAST, LAST)
+    assert "On 16 January the answer was 0" in html
+    assert "Ended early" in words(html) and "Late change" in words(html)
+    assert pictures.event(versions[2]) == "Late change"
+    assert pictures.event(Version(DAY, "CORR", Decimal(0), "USD", "TERMINATED")) == (
+        "Late correction")
+    assert pictures.event(Version(DAY, "CORR", Decimal(5))) == "Corrected"
+
+
+def test_an_unknown_amount_is_never_drawn_as_a_number():
+    versions = [Version(DAY, "NEWT", Decimal(0), "USD", unknown=True), TRADE[1]]
+    html = pictures.timeline(versions, LAST, DAY)
+    for svg in split(html):
+        assert "what did we know on 5 January? Unknown for this one trade" in words(svg)
+        assert "On 5 January the answer was unknown." in svg
+        assert "First reported, from 5 January: Unknown" in svg
+    assert "10.1M" in words(html)
 
 
 def test_timeline_of_one_version_on_the_last_day():
@@ -87,31 +129,32 @@ def test_timeline_of_one_version_on_the_last_day():
 
 
 FIGURES = ThenAndNow(97, *(Decimal(n) for n in (
-    3_200_498_000, 70_663_000, -286_701_000, -410_736_000, 2_573_724_000)))
+    3_200_498_000, 70_663_000, -286_701_000, -461_934_000, 51_198_000, 2_573_724_000)))
 
 
 def test_bridge_shows_each_step_where_the_one_before_ended():
     html = pictures.bridge(FIGURES, "USD", "Known now")
     assert words(html) == (f"Reported then 3.20B Corrections +70.7M Errors {MINUS}287M "
-                           f"Real changes {MINUS}411M Known now 2.57B")
+                           f"Ended {MINUS}462M Real changes +51.2M Known now 2.57B")
     bars = [(float(x), float(w)) for x, w in
             re.findall(r'<rect x="([\d.]+)%" width="([\d.]+)%"', html)]
-    then, corrections, errors, changes, now = bars
+    then, corrections, errors, ended, changes, now = bars
     assert then[0] == now[0] == 0
     assert corrections[0] == pytest.approx(then[1], abs=0.02)
     assert errors[0] + errors[1] == pytest.approx(corrections[0] + corrections[1], abs=0.02)
-    assert changes[0] + changes[1] == pytest.approx(errors[0], abs=0.02)
-    assert changes[0] == pytest.approx(now[1], abs=0.02)
+    assert ended[0] + ended[1] == pytest.approx(errors[0], abs=0.02)
+    assert changes[0] == pytest.approx(ended[0], abs=0.02)
+    assert changes[0] + changes[1] == pytest.approx(now[1], abs=0.02)
     assert "Exactly 3,200,498,000 USD" in html
     assert 'role="img"' in html
 
 
 def test_bridge_with_nothing_in_it():
-    assert "0" in words(pictures.bridge(ThenAndNow(0, *[Decimal(0)] * 5), "USD", "Known now"))
+    assert "0" in words(pictures.bridge(ThenAndNow(0, *[Decimal(0)] * 6), "USD", "Known now"))
 
 
 def test_bridge_stays_in_its_box_when_a_total_goes_below_zero():
-    figures = ThenAndNow(1, *map(Decimal, (10, 0, -110, 100, 0)))
+    figures = ThenAndNow(1, *map(Decimal, (10, 0, -110, 0, 100, 0)))
     for x, width in re.findall(r'x="([-\d.]+)%" width="([\d.]+)%"',
                                pictures.bridge(figures, "USD", "Known now")):
         assert float(x) >= 0 and float(x) + float(width) <= 100.5
@@ -139,6 +182,12 @@ def test_table_right_aligns_numbers_and_their_headers():
     assert "&lt;b&gt;x&lt;/b&gt;" in html  # text from the data is never read as HTML
 
 
+def test_a_table_can_be_shown_whole():
+    rows = [[str(n)] for n in range(30)]
+    assert 'class="scroll long"' in pictures.table(["Row"], rows, set(), "T")
+    assert "long" not in pictures.table(["Row"], rows, set(), "T", whole=True)
+
+
 def test_flow_runs_left_to_right_on_a_laptop_and_down_on_a_phone():
     nodes = [Node("Files", "daily", "Python", (0, 0), (0, 0)),
              Node("Gold", "every version", "DuckDB", (1, 0), (0, 1))]
@@ -155,12 +204,15 @@ def test_flow_runs_left_to_right_on_a_laptop_and_down_on_a_phone():
 
 
 def test_brief_never_calls_mistakes_a_share_of_the_difference():
-    assert brief(71, -287, -411) == "Mistakes lowered it by a net 216; the rest really changed."
-    assert brief(300, -100, -50) == ("Mistakes raised it by a net 200; "
+    assert brief(71, -287, 0, -411) == "Mistakes lowered it by a net 216; the rest really changed."
+    assert brief(71, -287, -9, -411) == ("Mistakes lowered it by a net 216; ended trades lowered "
+                                         "it by 9; real changes lowered it by 411.")
+    assert brief(0, 0, -9, 0) == "Mistakes did not change it; ended trades lowered it by 9."
+    assert brief(300, -100, 0, -50) == ("Mistakes raised it by a net 200; "
                                      "real changes lowered it by 50.")
-    assert brief(-50, 0, 0) == "Corrections lowered it by 50."
-    assert brief(0, -50, 20) == ("Trades reported in error lowered it by 50; "
+    assert brief(-50, 0, 0, 0) == "Corrections lowered it by 50."
+    assert brief(0, -50, 0, 20) == ("Trades reported in error lowered it by 50; "
                                  "real changes raised it by 20.")
-    assert brief(5, -5, -9) == "Mistakes cancelled each other out; real changes lowered it by 9."
-    assert brief(0, 0, -9) == "Mistakes did not change it; real changes lowered it by 9."
-    assert brief(0, 0, 0) == "The total has not changed since."
+    assert brief(5, -5, 0, -9) == "Mistakes cancelled each other out; real changes lowered it by 9."
+    assert brief(0, 0, 0, -9) == "Mistakes did not change it; real changes lowered it by 9."
+    assert brief(0, 0, 0, 0) == "The total has not changed since."

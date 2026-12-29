@@ -93,8 +93,9 @@ def main() -> None:
             _run(paths)
         elif args.command == "as-of":
             print(f"Active trades as known at the end of {args.date}")
-            for asset, currency, trades, notional in report.as_of(paths, args.date):
-                print(f"  {asset:<12}{currency or '-':<5}{trades:>8,}{notional:>24,.0f}")
+            for asset, currency, trades, notional, unknown in report.as_of(paths, args.date):
+                print(f"  {asset:<12}{currency or '-':<5}{trades:>8,}{notional:>24,.0f}"
+                      + (f"  ({unknown:,} with an unknown amount left out)" if unknown else ""))
         elif args.command == "benchmark":
             rows, timings = benchmark.benchmark(paths)
             print(f"{rows:,} trade versions, median of 15 runs")

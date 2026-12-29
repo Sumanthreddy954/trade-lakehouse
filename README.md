@@ -27,7 +27,7 @@ py -3.12 -m venv .venv
 ```
 
 On Linux or macOS, create the environment with `python3` and use `.venv/bin/` in place of
-`.venv\Scripts\`. `demo` creates synthetic trades, loads them, builds the tables and tests them.
+`.venv\Scripts\`. `demo` creates 19,117 synthetic rows, loads them, builds the tables and tests them.
 
 To run it on a daily schedule in Airflow, start Docker, run `docker compose up --build`, and
 open http://localhost:8080. Switch the `trade_lakehouse` DAG on, because new DAGs start paused.
@@ -55,27 +55,39 @@ flowchart LR
 | A correction corrects another correction | A recursive query walks the chain back to one trade |
 | A message names itself as the one it changes | It starts its own trade, marked `is_orphan`, instead of being lost |
 | A message arrives today about an event from years ago | Versions follow message ID order, not event time |
+| A trade ends | It counts as zero from that day. A late change is kept in its history, but only a revive opens it again |
+| An amount is not known yet | It is kept as unknown and left out of totals, which say how many trades they leave out |
+| A trade changes currency | The old amount leaves its own currency and the new one enters the other. They are never added |
 | Rows vanish without anyone noticing | A test fails unless every source row is accounted for |
+
+The rules for ended trades and unknown amounts follow the
+[CFTC technical specification for parts 43 and 45](https://cftc.gov/media/9921/Part43_45TechnicalSpecification12132023CLEAN/download),
+version 3.3. Appendix F says that a change or correction never opens an ended trade again, and that
+only a revive does. Footnote 50 gives the code for an amount that is not available: twenty nines, a
+point and five nines. Only that exact value is read as unknown, so a large amount is never hidden.
 
 ## Results
 
 Measured on a Windows 11 laptop (8-core AMD Ryzen 7 4800H, 16 GB RAM) with **synthetic** data:
-60 files, 2,270,948 rows. Times cover the whole command, including start-up.
+60 files, 2,309,798 rows. Times cover the whole command, including start-up.
 
 | Step | Result |
 |---|---|
-| Load all files to Bronze | 23.6 s |
-| Build Silver and Gold, and run all dbt checks | 29.0 s |
-| Load again with nothing new | 0.7 s |
+| Load all files to Bronze | 19.7 s |
+| Build Silver and Gold, and run all dbt checks | 31.2 s |
+| Load again with nothing new | 0.6 s |
 | Rows unaccounted for | 0 |
 
-One "as of" question over 2,234,948 synthetic trade versions (median of 15 runs):
+One "as of" question over 2,273,798 synthetic trade versions:
 
 | Approach | Time |
 |---|---|
-| Correlated subquery | 584 ms |
-| Window function | 1,133 ms |
-| **Stored date ranges (SCD Type 2)** | **20 ms** |
+| Correlated subquery | 906 ms |
+| Window function | 1,648 ms |
+| **Stored date ranges (SCD Type 2)** | **34 ms** |
+
+Each figure is the median of 15 runs, and the middle one of five such measurements. The fastest
+method took between 26 and 37 ms.
 
 Reproduce these with `lakehouse demo --days 20 --trades-per-day 20000`, then
 `lakehouse benchmark`. This replaces the smaller sample; plain `lakehouse demo` brings it back.
@@ -86,8 +98,9 @@ Reproduce these with `lakehouse demo --days 20 --trades-per-day 20000`, then
   exactly those.
 - **History check.** A second database is built from only the files up to a given day. The full
   database, asked "as of" that day, must give the same answer.
-- **Restatement check.** First reported + corrections + errors + lifecycle changes must equal the
-  current figure in every row.
+- **Restatement check.** First reported + corrections + errors + ended + real changes must equal
+  the current figure in every row. A separate calculation in Python checks every step, for every
+  group and every day.
 - **Order check.** Every update must be a later version of the same trade as the message it updates.
 - **Real cases.** Surprising rows found in the public files are copied in shape, with invented values,
   into the synthetic data, so every test run covers them.
@@ -105,10 +118,13 @@ Tested with the Rates files for 21, 22 and 23 December 2026:
 
 | Rows received | Accepted | Quarantined | Duplicates | Unaccounted for |
 |---|---|---|---|---|
-| 44,743 | 44,740 | 3 | 0 | 0 |
+| 44,743 | 44,742 | 1 | 0 | 0 |
 
 The first load failed the reconciliation test, because 128 valid rows were missing from Gold. That
 led to three fixes: messages that name themselves, version order, and zero notional on terminations.
+
+The amount is unknown in 92 rows, most of them the end of a trade. The code above was once read as a
+number, and three open trades then added 100 quintillion each to the totals.
 
 To run Airflow on this data, set `$env:LAKEHOUSE_SOURCE = "real"` before `docker compose up`.
 

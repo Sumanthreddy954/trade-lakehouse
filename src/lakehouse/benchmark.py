@@ -8,19 +8,22 @@ from lakehouse.report import connect
 
 QUERIES = {
     "correlated subquery": """
-        SELECT v.asset_class, v.currency, count(*), sum(v.effective_notional)
+        SELECT v.asset_class, v.currency, count(*), sum(v.effective_notional),
+               sum(v.is_notional_unknown::INT)
         FROM gold.fct_trade_versions v
         WHERE v.trade_status = 'ACTIVE' AND v.version_number = (
             SELECT max(x.version_number) FROM gold.fct_trade_versions x
             WHERE x.trade_id = v.trade_id AND x.valid_from <= $day)
         GROUP BY ALL ORDER BY ALL""",
     "window function": """
-        SELECT asset_class, currency, count(*), sum(effective_notional) FROM (
+        SELECT asset_class, currency, count(*), sum(effective_notional),
+               sum(is_notional_unknown::INT) FROM (
             SELECT * FROM gold.fct_trade_versions WHERE valid_from <= $day
             QUALIFY row_number() OVER (PARTITION BY trade_id ORDER BY version_number DESC) = 1
         ) WHERE trade_status = 'ACTIVE' GROUP BY ALL ORDER BY ALL""",
     "SCD2 date range": """
-        SELECT asset_class, currency, count(*), sum(effective_notional)
+        SELECT asset_class, currency, count(*), sum(effective_notional),
+               sum(is_notional_unknown::INT)
         FROM gold.fct_trade_versions
         WHERE valid_from <= $day AND (valid_to IS NULL OR valid_to > $day)
           AND trade_status = 'ACTIVE' GROUP BY ALL ORDER BY ALL""",
