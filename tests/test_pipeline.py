@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from lakehouse import ingest, report, transform
+from lakehouse import ingest, pictures, report, transform
 from lakehouse.benchmark import benchmark
 from lakehouse.config import REQUIRED_COLUMNS, Paths
 from lakehouse.sample import BAD_ROW_REASONS, business_days
@@ -103,8 +103,9 @@ def steps_worked_out_by_hand(paths, known_on):
             before, was = held, state
             state = {"TERM": "ended", "EROR": "error", "REVI": "open"}.get(action, state)
             amount = Decimal((written or "0").replace(",", "").rstrip("+"))
-            held = {currency: amount if state == "open" and written != UNKNOWN else Decimal(0)}
-            was_in_doubt, in_doubt = in_doubt, state == "open" and written == UNKNOWN
+            no_amount = written in (None, UNKNOWN)
+            held = {currency: amount if state == "open" and not no_amount else Decimal(0)}
+            was_in_doubt, in_doubt = in_doubt, state == "open" and no_amount
             if "error" in (state, was):
                 step = "error"
             elif "ended" in (state, was):
@@ -204,16 +205,59 @@ def load(folder, header, rows, asset="RATES"):
     """Send a few rows with invented values through the whole pipeline."""
     paths = Paths(folder)
     paths.landing.mkdir()
+    write_day(paths, header, rows, asset, "2026_02_02")
+    ingest.ingest_all(paths)
+    transform.run_dbt(paths)
+    return paths
+
+
+def write_day(paths, header, rows, asset, day):
     text = io.StringIO()
     writer = csv.DictWriter(text, header, restval="")
     writer.writeheader()
     writer.writerows(rows)
-    name = f"CFTC_CUMULATIVE_{asset}_2026_02_02.zip"
-    with zipfile.ZipFile(paths.landing / name, "w") as archive:
+    with zipfile.ZipFile(paths.landing / f"CFTC_CUMULATIVE_{asset}_{day}.zip", "w") as archive:
         archive.writestr("data.csv", text.getvalue())
+
+
+def test_a_blank_amount_is_left_out_and_counted_not_read_as_zero(tmp_path):
+    days = {  # day: message, the trade it is about, action, amount, currency, quantity
+        "2026_02_02": [("21", "", "NEWT", "100", "USD", ""), ("22", "", "NEWT", "200", "USD", ""),
+                       ("23", "", "NEWT", "", "USD", "5"), ("24", "", "NEWT", "400", "USD", "")],
+        "2026_02_03": [("31", "21", "MODI", "", "", ""), ("32", "22", "TERM", "", "", ""),
+                       ("34", "24", "EROR", "", "", "")],
+        "2026_02_04": [("41", "21", "MODI", "70", "USD", ""), ("42", "22", "REVI", "", "", "")],
+    }
+    paths = Paths(tmp_path)
+    paths.landing.mkdir()
+    for day, messages in days.items():
+        write_day(paths, REQUIRED_COLUMNS, [{
+            "Dissemination Identifier": key, "Original Dissemination Identifier": trade,
+            "Action type": action, "Asset Class": "IR", "Notional amount-Leg 1": amount,
+            "Notional currency-Leg 1": currency, "Notional quantity-Leg 1": quantity,
+            "Event timestamp": f"{day.replace('_', '-')}T10:00:00Z"}
+            for key, trade, action, amount, currency, quantity in messages], "RATES", day)
     ingest.ingest_all(paths)
     transform.run_dbt(paths)
-    return paths
+    assert query(paths, "SELECT outcome, count(*) FROM silver.message_outcomes GROUP BY 1") == [
+        ("accepted", 9)]
+
+    # Trades, total, and how many trades that total leaves out.
+    first, second, third = (date(2026, 2, day) for day in (2, 3, 4))
+    assert report.as_of(paths, first) == [("RATES", "USD", 4, 700, 1)]
+    assert report.as_of(paths, second) == [("RATES", "USD", 2, 0, 2)]
+    assert report.as_of(paths, third) == [("RATES", "USD", 3, 70, 2)]
+    with report.connect(paths) as con:
+        then_and_now = [report.then_and_now(con, first, "RATES", "USD", day)
+                        for day in (first, second, third)]
+        history = [[pictures.amount_in_full(v) for v in report.trade_history(con, trade)]
+                   for trade in ("21", "22", "23", "24")]
+    assert then_and_now == [
+        report.ThenAndNow(4, 700, 0, 0, 0, 0, 700, unknown_then=1, unknown_now=1),
+        report.ThenAndNow(4, 700, 0, -400, -200, -100, 0, unknown_then=1, unknown_now=2),
+        report.ThenAndNow(4, 700, 0, -400, -200, -30, 70, unknown_then=1, unknown_now=2)]
+    assert history == [["100 USD", "Unknown", "70 USD"], ["200 USD", "0", "Unknown"], ["Unknown"],
+                       ["400 USD", "0"]]
 
 
 def test_only_the_exact_official_code_means_that_an_amount_is_unknown(tmp_path):
@@ -225,12 +269,14 @@ def test_only_the_exact_official_code_means_that_an_amount_is_unknown(tmp_path):
         "15": ("99,999,999,999,999,999,999.9999", "USD", "NEWT"),
         "16": ("99,999,999,999,999,999,999", "USD", "NEWT"),
         "17": ("", "USD", "NEWT"),
+        "18": ("", "USD", "NEWT"),  # its quantity is the code
     }
     paths = load(tmp_path, REQUIRED_COLUMNS, [{
         "Dissemination Identifier": key, "Action type": action, "Asset Class": "IR",
         "Original Dissemination Identifier": "11" if action == "TERM" else "",
         "Event timestamp": "2026-02-02T10:00:00Z", "Notional amount-Leg 1": amount,
-        "Notional currency-Leg 1": currency}
+        "Notional currency-Leg 1": currency,
+        "Notional quantity-Leg 1": UNKNOWN if key == "18" else ""}
         for key, (amount, currency, action) in written.items()])
     found = {row[0]: row[1:] for row in query(paths, """
         SELECT message_id, outcome, is_notional_unknown, notional
@@ -243,7 +289,9 @@ def test_only_the_exact_official_code_means_that_an_amount_is_unknown(tmp_path):
         "15": ("accepted", False, Decimal("99999999999999999999.9999")),
         "16": ("accepted", False, 99_999_999_999_999_999_999),
         "17": ("quarantined", False, None),
+        "18": ("accepted", False, None),
     }
+    assert query(paths, "SELECT max(quantity) FROM silver.message_outcomes") == [(None,)]
     assert query(paths, "SELECT trade_status FROM gold.fct_trade_versions "
                         "WHERE trade_id = '11' AND is_current") == [("TERMINATED",)]
 

@@ -123,6 +123,17 @@ def test_an_unknown_amount_is_never_drawn_as_a_number():
     assert "10.1M" in words(html)
 
 
+def test_an_ended_trade_counts_as_zero_even_if_its_last_amount_is_unknown():
+    versions = [TRADE[0], Version(LAST, "TERM", Decimal(0), None, "TERMINATED", unknown=True)]
+    html = pictures.timeline(versions, LAST, LAST)
+    assert "On 16 January the answer was 0." in html
+    assert "nknown" not in html
+    assert pictures.amount_in_full(versions[1]) == "0"
+    assert pictures.amount_in_full(Version(DAY, "NEWT", Decimal(0), "USD", unknown=True)) == (
+        "Unknown")
+    assert pictures.amount_in_full(TRADE[0]) == "5,858,000"
+
+
 def test_timeline_of_one_version_on_the_last_day():
     html = pictures.timeline([Version(LAST, "NEWT", Decimal(0))], LAST, LAST)
     assert "On 16 January the answer was 0" in html

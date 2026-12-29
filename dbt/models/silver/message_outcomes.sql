@@ -28,7 +28,7 @@ checked as (
                 -- An amount known to be unknown is valid. Refusing it could lose a trade's ending.
                 or (notional is null and notional_raw is not null and not is_notional_unknown)
                 or (notional is null and quantity is null and action_type = 'NEWT'
-                    and not is_notional_unknown)
+                    and not is_notional_unknown and not is_quantity_unknown)
                 then 'invalid_notional' end,
             case when notional is not null and currency is null then 'missing_currency' end,
             case when expiration_date < effective_date then 'expiration_before_effective' end,

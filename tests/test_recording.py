@@ -1,4 +1,8 @@
-from lakehouse.live import broker, commands, recording
+import pytest
+
+pytest.importorskip("confluent_kafka", reason="needs the Kafka library, but not Kafka itself")
+
+from lakehouse.live import broker, commands, recording  # noqa: E402
 
 
 def test_a_failed_clean_up_does_not_lose_the_recording(tmp_path, monkeypatch, capsys):

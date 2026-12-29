@@ -31,8 +31,17 @@ def event(version: Version) -> str:
     return name if version.status == "ACTIVE" else LATE.get(version.action, name)
 
 
+def _unknown(version: Version) -> bool:
+    """An ended trade counts as zero, whatever its last message says."""
+    return version.unknown and version.status == "ACTIVE"
+
+
 def _amount(version: Version) -> str:
-    return "Unknown" if version.unknown and version.status == "ACTIVE" else short(version.amount)
+    return "Unknown" if _unknown(version) else short(version.amount)
+
+
+def amount_in_full(version: Version) -> str:
+    return "Unknown" if _unknown(version) else exact(version.amount, version.currency or "")
 
 
 def _day(value: date) -> str:
@@ -65,7 +74,8 @@ def timeline(versions: list[Version], last: date, asked: date, width: int = 620)
     answer = next(v for v, end in shown if v.known_from <= asked <= end)
     question = f"You ask: what did we know on {_day(asked)}?"
     label = (f"One trade, {len(shown)} version{'' if len(shown) == 1 else 's'}. "
-             f"On {_day(asked)} the answer was {'unknown' if answer.unknown else _amount(answer)}.")
+             f"On {_day(asked)} the answer was "
+             f"{'unknown' if _unknown(answer) else _amount(answer)}.")
 
     def look(version):
         kind, fill, ink = "version", "var(--seg)", "var(--segi)"

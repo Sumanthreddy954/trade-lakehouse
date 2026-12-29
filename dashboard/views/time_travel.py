@@ -49,10 +49,12 @@ with ui.connect() as con:
 
     now_label = "Known now" if known_on == latest else f"Known {known_on.day} {known_on:%b}"
     figures = report.then_and_now(con, day, asset, currency, known_on)
+    who = (f"The one {ui.group(asset, currency).removesuffix('s')}" if figures.trades == 1
+           else f"All {figures.trades:,} {ui.group(asset, currency)}")
     when = "Today it is" if known_on == latest else f"On {known_on.day} {known_on:%B} it was"
     with ui.card("then-now", f"{day.day} {day:%B} was reported as {short(figures.original)}. "
                              f"{when} {short(figures.current)}.",
-                 f"All {figures.trades:,} {ui.group(asset, currency)} first reported that day. "
+                 f"{who} first reported that day. "
                  "A trade counts as zero from the day it ends."):
         ui.draw(pictures.bridge(figures, currency, now_label))
         st.markdown(explain(figures.corrections, figures.errors, figures.ended,
@@ -84,8 +86,7 @@ with ui.connect() as con:
             elif version.action in pictures.MISTAKES:
                 text = pictures.tag(text, "amb")
             rows.append([ui.day(version.known_from), text,
-                         "Unknown" if version.unknown
-                         else exact(version.amount, version.currency or "")])
+                         pictures.amount_in_full(version)])
         st.html(pictures.table(["Known from", "What happened", "Notional"], rows, {"Notional"},
                                "Versions of the trade"))
 

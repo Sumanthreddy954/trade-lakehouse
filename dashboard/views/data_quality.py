@@ -19,7 +19,8 @@ totals = report.summary(ui.paths())
 missing = totals["breaks"]
 st.title(f"{missing:,} rows are not accounted for." if missing
          else "Every row we received is accounted for.", anchor=False)
-ui.intro(f"Checked for each of the {totals['files']:,} files. The build fails if a single row goes "
+checked = "the one file" if totals["files"] == 1 else f"each of the {totals['files']:,} files"
+ui.intro(f"Checked for {checked}. The build fails if a single row goes "
          "missing.")
 
 with ui.card("rows"):
@@ -79,13 +80,16 @@ shown = files if whole else files[:FIRST]
 who = "No open trade has" if not unknown else (
     "1 open trade has" if unknown == 1 else f"{unknown:,} open trades have")
 with ui.card("unknown", f"{who} an unknown amount",
-             "The file says that the amount was not available yet. Such a trade is kept, and every "
-             "total leaves it out until the amount arrives."):
+             "The file has no amount, or says that it is not available yet. Such a trade is kept, "
+             "and every total leaves it out until the amount arrives." if unknown else
+             "A trade without an amount, or with one that is not available yet, is counted here."):
     pass
 
-with ui.card("files", "File by file",
-             f"{'All' if whole else f'The first {FIRST} of'} {len(files)} files, oldest first."
-             + (" Files with missing rows come first." if missing else "")):
+which = ("The only file" if len(files) == 1
+         else f"{'All' if whole else f'The first {FIRST} of'} {len(files)} files")
+order = (". Those with missing rows come first, then the oldest." if missing
+         else "." if len(files) == 1 else ", oldest first.")
+with ui.card("files", "File by file", which + order):
     names = ["Received", "Accepted", "Set aside", "Duplicates", "Unexplained"]
     st.html(pictures.table(
         ["Report date", "Asset class", *names],

@@ -29,7 +29,13 @@
     "set_aside": 1,
     "duplicates": 0,
     "unexplained": 0,
-    "unknown_amounts": 92
+    "unknown_amounts": 92,
+    "trades": 37545,
+    "names_itself": 123,
+    "rows_after_those": 5,
+    "late_after_ending": 301,
+    "wrong_status_by_event_time": 283,
+    "blank_amounts": 161
   },
   "kafka_test": {
     "messages": 623,
@@ -43,5 +49,10 @@
     "while_saving": 21,
     "median_s": 1.4,
     "longest_s": 1.9
+  },
+  "tests": {
+    "pytest": 275,
+    "kafka": 18,
+    "dbt": 27
   }
 }

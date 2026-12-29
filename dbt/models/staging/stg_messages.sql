@@ -19,6 +19,7 @@ select
     coalesce(trim("Notional amount-Leg 1") like '%+', false) as is_notional_capped,
     upper(nullif(trim("Notional currency-Leg 1"), '')) as currency,
     {{ to_number('"Notional quantity-Leg 1"') }} as quantity,
+    {{ is_unknown_amount('"Notional quantity-Leg 1"') }} as is_quantity_unknown,
     _report_date as report_date,
     _source_file as source_file,
     _file_sha256 as file_sha256,

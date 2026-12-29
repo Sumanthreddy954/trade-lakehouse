@@ -172,13 +172,12 @@ def test_time_travel_shows_each_step_exactly(folder):
 def test_time_travel_follows_one_trade(folder):
     app = open_page("time_travel")
     trade = app.selectbox[3].value
-    history = ask(folder, "SELECT effective_notional, currency, is_notional_unknown FROM "
-                          "gold.fct_trade_versions WHERE trade_id = ? "
-                          "ORDER BY version_number", trade)
+    history = ask(folder, """
+        SELECT effective_notional, currency, is_notional_unknown AND trade_status = 'ACTIVE'
+        FROM gold.fct_trade_versions WHERE trade_id = ? ORDER BY version_number""", trade)
     assert len(history) > 1
     assert [row[2] for row in rows(app, "Versions of the trade")] == [
-        "Unknown" if unknown else exact(n, c or "")
-        for n, c, unknown in history]
+        "Unknown" if unknown else exact(n, c or "") for n, c, unknown in history]
 
 
 def test_an_unknown_amount_is_said_to_be_unknown(folder):
@@ -227,6 +226,7 @@ def test_data_quality_matches_the_database(folder):
     count = ask(folder, "SELECT count(*) FROM gold.rpt_reconciliation")[0][0]
     assert count > 10 == len(rows(app, "Row counts for each file"))
     assert f"The first 10 of {count} files, oldest first." in page
+    assert f"for each of the {count} files" in page
     show = next(b for b in app.button if b.label == f"Show all {count} files")
     show.click().run()
     assert f"All {count} files, oldest first." in text(app)
@@ -264,7 +264,26 @@ def test_a_file_with_missing_rows_is_never_hidden(folder):
         con.execute("ALTER TABLE gold.changed RENAME TO rpt_reconciliation")
     app = open_page("data_quality")
     assert rows(app, "Row counts for each file")[0][-1] == "3"
-    assert "Files with missing rows come first" in text(app)
+    assert "files. Those with missing rows come first, then the oldest." in text(app)
+
+
+def test_one_file_and_one_trade_are_not_called_all(folder):
+    with duckdb.connect(str(folder / "sample" / "lakehouse.duckdb")) as con:
+        con.execute("DELETE FROM gold.rpt_reconciliation WHERE source_file <> ("
+                    "SELECT min(source_file) FROM gold.rpt_reconciliation)")
+        keep = con.execute("""
+            SELECT trade_id FROM gold.fct_notional_changes WHERE currency = 'USD'
+            AND step = 'reported' AND change > 0 ORDER BY 1 LIMIT 1""").fetchone()[0]
+        for table in ("fct_notional_changes", "fct_trade_versions"):
+            con.execute(f"DELETE FROM gold.{table} WHERE trade_id <> ?", [keep])
+        con.execute("DELETE FROM gold.rpt_restatements WHERE (report_date, asset_class, currency) "
+                    "NOT IN (SELECT first_reported_on, asset_class, currency "
+                    "FROM gold.fct_notional_changes)")
+    quality = text(open_page("data_quality"))
+    assert "Checked for the one file" in quality and "The only file" in quality
+    assert "No open trade has an unknown amount" in quality and "Such a trade" not in quality
+    travel = text(open_page("time_travel"))
+    assert "All 1 " not in travel and "trade first reported that day" in travel
 
 
 def test_the_recording_gives_exactly_the_planted_breaks():
