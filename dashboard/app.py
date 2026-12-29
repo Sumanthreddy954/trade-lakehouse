@@ -47,13 +47,14 @@ if source == "sample":
     st.caption("Synthetic trades, made to demonstrate the pipeline. Not market data.")
 
 totals = report.summary(paths)
-for column, (label, key) in zip(
-    st.columns(5),
-    [("Rows received", "source_rows"), ("Accepted", "accepted"), ("Quarantined", "quarantined"),
-     ("Duplicates", "duplicates"), ("Unexplained rows", "breaks")],
-    strict=True,
-):
-    column.metric(label, f"{totals[key]:,}")
+# A horizontal container wraps on narrow screens, where fixed columns would cut numbers off.
+with st.container(horizontal=True, horizontal_alignment="distribute"):
+    for label, key in [
+        ("Rows received", "source_rows"), ("Accepted", "accepted"),
+        ("Quarantined", "quarantined"), ("Duplicates", "duplicates"),
+        ("Unexplained rows", "breaks"),
+    ]:
+        st.metric(label, f"{totals[key]:,}", width="content")
 
 st.header("What did we know on a given day?")
 days = query("SELECT DISTINCT valid_from::DATE AS d FROM gold.fct_trade_versions ORDER BY d")["d"]

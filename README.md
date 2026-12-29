@@ -9,6 +9,8 @@ missing values. So two questions are harder than they look:
 This project takes daily swap trade files, keeps every version of every trade, and answers both.
 It runs on one laptop with free, open-source tools.
 
+**[Open the live dashboard](https://sumanth-trade-lakehouse.streamlit.app)** (synthetic data only)
+
 ![Dashboard built from synthetic sample data](docs/dashboard.png)
 
 ## Run it
