@@ -91,8 +91,8 @@ Reproduce these with `lakehouse demo --days 20 --trades-per-day 20000`, then
 - **Order check.** Every update must be a later version of the same trade as the message it updates.
 - **Real cases.** Surprising rows found in the public files are copied in shape, with invented values,
   into the synthetic data, so every test run covers them.
-- 16 pytest tests, plus 22 dbt tests on each build. GitHub Actions is set up to run them on
-  Linux and Windows.
+- 16 pytest tests, plus 22 dbt tests on each build. GitHub Actions runs them on Linux and
+  Windows with Python 3.11, 3.12 and 3.13.
 
 ## Using real data
 
