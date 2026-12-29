@@ -25,7 +25,7 @@ REQUIRED_COLUMNS = (
     "Notional quantity-Leg 1",
 )
 # Added as NULL when a file does not have them.
-OPTIONAL_COLUMNS = ("Dissemination Timestamp", "UPI FISN", "UPI Underlier Name")
+OPTIONAL_COLUMNS = ("UPI FISN", "UPI Underlier Name")
 
 
 @dataclass(frozen=True)

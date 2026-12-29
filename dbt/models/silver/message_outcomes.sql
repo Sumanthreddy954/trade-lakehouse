@@ -22,7 +22,9 @@ checked as (
             case when event_at is null then 'invalid_event_timestamp' end,
             case when action_type in ('MODI', 'CORR', 'TERM', 'EROR', 'REVI')
                 and original_message_id is null then 'missing_original_id' end,
-            case when notional <= 0
+            -- Zero is valid when a trade ends: nothing is left of it.
+            case when notional < 0
+                or (notional = 0 and action_type is distinct from 'TERM')
                 or (notional is null and notional_raw is not null)
                 or (notional is null and quantity is null and action_type = 'NEWT')
                 then 'invalid_notional' end,

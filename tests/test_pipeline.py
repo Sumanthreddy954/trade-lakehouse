@@ -8,7 +8,7 @@ from pathlib import Path
 from lakehouse import ingest, report, transform
 from lakehouse.benchmark import benchmark
 from lakehouse.config import Paths
-from lakehouse.sample import business_days
+from lakehouse.sample import BAD_ROW_REASONS, business_days
 
 
 def query(paths, sql):
@@ -21,11 +21,26 @@ def test_finds_exactly_the_planted_defects(built):
     found = dict(query(
         paths, "SELECT reason, sum(failures)::INT FROM gold.rpt_data_quality GROUP BY 1"))
     assert found == truth["quarantined"]
-    assert found["execution_after_report_date"] > 0
+    assert set(found) == set(BAD_ROW_REASONS)
     summary = report.summary(paths)
     assert summary["duplicates"] == truth["duplicates"]
     assert summary["source_rows"] == truth["rows"]
     assert summary["breaks"] == 0
+
+
+def test_real_world_cases_survive_to_gold(built):
+    """Shapes first seen in the public files: valid rows that are easy to lose or misread."""
+    paths, truth = built
+    names_itself, closed = query(paths, """
+        SELECT count(*) FILTER (WHERE m.message_id = m.original_message_id),
+               count(*) FILTER (WHERE f.is_current AND f.trade_status = 'TERMINATED'
+                                AND f.event_at < f.valid_from - INTERVAL 1 YEAR
+                                AND f.notional = 0)
+        FROM gold.fct_trade_versions f JOIN silver.message_outcomes m USING (message_id)
+        WHERE m.outcome = 'accepted'""")[0]
+    assert truth["real_world_cases"] == {
+        "names_itself": names_itself, "closed_with_old_event_time": closed}
+    assert names_itself > 0 and closed > 0
 
 
 def test_as_of_matches_a_database_that_never_saw_the_future(built, tmp_path):

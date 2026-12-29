@@ -17,7 +17,12 @@ from lakehouse.config import OPTIONAL_COLUMNS, REQUIRED_COLUMNS, Paths
 
 COLUMNS = REQUIRED_COLUMNS + OPTIONAL_COLUMNS
 START = date(2026, 1, 5)
-VERSION = 2  # Raise this when the generated rows change, so old samples are replaced.
+VERSION = 3  # Raise this when the generated rows change, so old samples are replaced.
+BAD_ROW_REASONS = (
+    "missing_dissemination_id", "unknown_action_type", "invalid_event_timestamp",
+    "missing_original_id", "invalid_notional", "missing_currency",
+    "expiration_before_effective", "execution_after_report_date",
+)
 PRODUCTS = {
     "RATES": ("IR", ["InterestRate:IRSwap:FixedFloat", "InterestRate:IRSwap:OIS",
                      "InterestRate:FRA"], ["USD", "EUR", "GBP", "INR"]),
@@ -42,6 +47,7 @@ class Generator:
         self.rng = random.Random(seed)
         self.next_id = 7_000_000_000_000_000_000
         self.truth: Counter = Counter()
+        self.cases: Counter = Counter()
 
     def _id(self) -> str:
         self.next_id += self.rng.randint(1, 900)
@@ -69,7 +75,6 @@ class Generator:
             "Dissemination Identifier": self._id(),
             "Action type": "NEWT", "Event type": "TRAD",
             "Event timestamp": stamp, "Execution Timestamp": stamp,
-            "Dissemination Timestamp": stamp,
             "Asset Class": code, "Product name": product,
             "Cleared": self.rng.choice(["Y", "N"]),
             "Effective Date": effective.isoformat(),
@@ -84,26 +89,43 @@ class Generator:
 
     def follow_up(self, previous: dict, day: date) -> dict:
         action = self.rng.choices(["CORR", "MODI", "TERM", "EROR"], [4, 3, 2, 1])[0]
-        stamp = self._stamp(day)
+        row = self._update(previous, day, action)
+        if action in ("CORR", "MODI"):
+            row["Notional amount-Leg 1"] = self._notional()
+        return row
+
+    def _update(self, previous: dict, day: date, action: str) -> dict:
         row = dict(previous)
         row.update({
             "Dissemination Identifier": self._id(),
             "Original Dissemination Identifier": previous["Dissemination Identifier"],
             "Action type": action,
             "Event type": {"MODI": "TRAD", "TERM": "ETRM"}.get(action, ""),
-            "Event timestamp": stamp, "Dissemination Timestamp": stamp,
+            "Event timestamp": self._stamp(day),
         })
-        if action in ("CORR", "MODI"):
-            row["Notional amount-Leg 1"] = self._notional()
         return row
+
+    def real_world_cases(self, asset: str, day: date) -> list[dict]:
+        """Valid but surprising rows, copied in shape from the public files."""
+        # An update that names itself as its original, then a correction of that update.
+        itself = self.new_trade(asset, day)
+        itself.update({
+            "Original Dissemination Identifier": itself["Dissemination Identifier"],
+            "Action type": "MODI",
+        })
+        # A trade revived and then closed on one day. The closing message carries an event
+        # time from years ago, and a notional of zero because nothing is left.
+        opened = self.new_trade(asset, day)
+        revived = self._update(opened, day, "REVI")
+        closed = self._update(opened, day, "TERM")
+        closed.update({"Event timestamp": "2024-03-01T08:00:00Z", "Notional amount-Leg 1": "0"})
+        self.cases.update(names_itself=1, closed_with_old_event_time=1)
+        return [itself, self._update(itself, day, "CORR"), opened, revived, closed]
 
     def broken(self, asset: str, day: date) -> dict:
         row = self.new_trade(asset, day)
-        reason = self.rng.choice([
-            "missing_dissemination_id", "unknown_action_type", "invalid_event_timestamp",
-            "missing_original_id", "invalid_notional", "missing_currency",
-            "expiration_before_effective", "execution_after_report_date",
-        ])
+        # Take the reasons in turn, so every sample contains every kind of bad row.
+        reason = BAD_ROW_REASONS[self.truth.total() % len(BAD_ROW_REASONS)]
         row.update({
             "missing_dissemination_id": {"Dissemination Identifier": ""},
             "unknown_action_type": {"Action type": "XXXX"},
@@ -148,6 +170,7 @@ def generate(paths: Paths, days: int = 10, trades_per_day: int = 400, seed: int 
             rows += new
             live += new
             rows += [gen.broken(asset, day) for _ in range(max(1, trades_per_day // 50))]
+            rows += gen.real_world_cases(asset, day)
             copies = rng.sample(new, max(1, trades_per_day // 100))
             rows += [dict(c) for c in copies]
             duplicates += len(copies)
@@ -162,6 +185,7 @@ def generate(paths: Paths, days: int = 10, trades_per_day: int = 400, seed: int 
             # Fixed timestamp: otherwise the zip's hash would change on every run.
             info = zipfile.ZipInfo(f"{stem}.csv", date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system = 3  # Otherwise Windows and Linux write different bytes.
             with zipfile.ZipFile(paths.landing / f"{stem}.zip", "w") as archive:
                 archive.writestr(info, text.getvalue())
 
@@ -170,6 +194,7 @@ def generate(paths: Paths, days: int = 10, trades_per_day: int = 400, seed: int 
         "rows": total,
         "duplicates": duplicates,
         "quarantined": dict(sorted(gen.truth.items())),
+        "real_world_cases": dict(gen.cases),
     }
     truth_file.write_text(json.dumps(truth, indent=2))
     return truth

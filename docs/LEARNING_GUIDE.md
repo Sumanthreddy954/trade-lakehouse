@@ -50,6 +50,8 @@ checks both sides of that limit.
 **Q: Why quarantine and not delete?**
 A deleted row is a silent gap in a report. A quarantined row can be counted, explained and fixed.
 
+A notional of zero is refused, except on a `TERM` message: when a trade ends, nothing may be left.
+
 **Q: Why compare execution time with the report date, not with today's date?**
 The answer must not depend on when we run the pipeline. Rebuilding last month's data next year has
 to give the same result.
@@ -70,6 +72,11 @@ first message and keeps joining the next until nothing is left.
 **Q: What if the original message is missing?**
 The update starts its own chain, named after the missing ID, and is marked `is_orphan`.
 
+**Q: What if a message names itself as its original?**
+This happens in the public files: 123 of 44,743 rows did it. The first version of this query never
+reached them, so they and 5 rows that followed them disappeared. Now such a message starts its own
+trade. The reconciliation test is what caught it, not a person.
+
 ## 5. Gold: trade history (the most important part)
 **Read:** `dbt/models/gold/fct_trade_versions.sql`, `AS_OF_SQL` in `src/lakehouse/report.py`
 
@@ -82,6 +89,12 @@ check with SQL.
 **Q: Why is `valid_to` exclusive?**
 So that each date matches exactly one version. If both ends were inclusive, the day of a change
 would match two and the trade would be counted twice.
+
+**Q: Why order versions by message ID and not by event time?**
+Message IDs rise as messages are published. Event time says when something happened, which can be
+long before: some terminations sent in December 2026 had event times from 2024. Ordered by event
+time, they came before older messages and the trades looked active again. In three days of real data,
+455 of 37,418 trades ended with the wrong status.
 
 **Q: How do you know the history is right?**
 A test rebuilds a database from only the files up to a day, and compares it with the full
@@ -97,7 +110,7 @@ duplicate. The source count comes from Python and the rest from SQL, so one bug 
 Run `lakehouse transform`. Which test catches it? Undo the change.
 
 **Q: Why was the date-range query faster?**
-In our benchmark it took 22 ms, against 695 ms and 1,143 ms. The other two must find the latest
+In our benchmark it took 22 ms, against 627 ms and 1,085 ms. The other two must find the latest
 version of every trade each time. SCD Type 2 did that work once,
 during the build, so the query is a simple filter. The cost is a longer build.
 
@@ -108,7 +121,12 @@ Airflow decides when tasks run, in what order, and what happens on failure. It h
 logic: each task calls the same command you run by hand.
 
 **Exercise:** Put a file named `bad.zip` in the landing folder and trigger the DAG. Read the
-failed task's log.
+failed task's log. Then delete the file and wait two minutes: the retry succeeds by itself.
+
+**Q: Why must the sample files be identical on Windows and Linux?**
+Docker shares the `data` folder with Windows, and a file is recognised by its hash. Python writes a
+different "system" byte into zips on each, so the same trades were once loaded twice. The pipeline
+marked the copies as duplicates, and a test now checks that the bytes match.
 
 **Q: Why two virtual environments?**
 Airflow and dbt each need many packages, and their versions can clash. Separate environments mean

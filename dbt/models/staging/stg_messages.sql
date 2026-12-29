@@ -6,8 +6,6 @@ select
     upper(nullif(trim("Action type"), '')) as action_type,
     upper(nullif(trim("Event type"), '')) as event_type,
     {{ to_utc('"Event timestamp"') }} as event_at,
-    coalesce({{ to_utc('"Dissemination Timestamp"') }}, {{ to_utc('"Event timestamp"') }})
-        as disseminated_at,
     {{ to_utc('"Execution Timestamp"') }} as executed_at,
     _asset_class as asset_class,
     coalesce(nullif(trim("Product name"), ''), nullif(trim("UPI FISN"), ''), 'UNKNOWN')

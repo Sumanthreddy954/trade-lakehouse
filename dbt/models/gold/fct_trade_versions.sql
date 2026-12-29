@@ -19,9 +19,11 @@ versions as (
             else 'ACTIVE'
         end as trade_status
     from messages
+    -- Message IDs rise in the order messages were published. Event times do not: a message
+    -- sent today can describe an event from years ago.
     window trade as (
         partition by trade_id
-        order by report_date, disseminated_at, try_cast(message_id as hugeint), message_id
+        order by report_date, try_cast(message_id as hugeint), message_id
     )
 )
 

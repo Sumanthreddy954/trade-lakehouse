@@ -1,7 +1,9 @@
 -- A correction points to an earlier message, which may itself be a correction.
 -- Walk each chain forward from its start so all messages of a trade share one trade_id.
 with recursive accepted as (
-    select message_id, original_message_id
+    -- Some real messages name themselves as their original. Treat that as "original unknown",
+    -- or the walk below would never reach them.
+    select message_id, nullif(original_message_id, message_id) as original_message_id
     from {{ ref('message_outcomes') }}
     where outcome = 'accepted'
 ),
