@@ -8,10 +8,14 @@ import sqlite3
 import subprocess
 
 import duckdb
+import newest_code
 import streamlit as st
-import ui
 
-from lakehouse.ingest import IngestError
+newest_code.use()  # before anything of our own is imported
+
+import ui  # noqa: E402
+
+from lakehouse.ingest import IngestError  # noqa: E402
 
 st.set_page_config(page_title="Trade reporting lakehouse", layout="wide")
 ui.load_style()
