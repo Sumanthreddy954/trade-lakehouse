@@ -1,0 +1,7 @@
+trade_lakehouse:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('LAKEHOUSE_DB') }}"
+      threads: 2

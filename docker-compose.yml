@@ -1,0 +1,16 @@
+# Local use only: the login is switched off, so the port is open to this computer alone.
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: airflow/Dockerfile
+    command: bash -c "/opt/lakehouse-venv/bin/lakehouse sample && exec airflow standalone"
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      LAKEHOUSE_HOME: /opt/lakehouse
+      LAKEHOUSE_SOURCE: ${LAKEHOUSE_SOURCE:-sample}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/opt/lakehouse/data

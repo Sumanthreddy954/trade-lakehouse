@@ -1,0 +1,12 @@
+name: trade_lakehouse
+version: "0.1.0"
+config-version: 2
+profile: trade_lakehouse
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+models:
+  trade_lakehouse:
+    staging: {+materialized: view, +schema: silver}
+    silver: {+materialized: table, +schema: silver}
+    gold: {+materialized: table, +schema: gold}

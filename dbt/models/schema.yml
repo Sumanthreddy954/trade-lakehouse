@@ -1,0 +1,90 @@
+version: 2
+models:
+  - name: stg_messages
+    description: Bronze rows with clean names and real types. No filtering.
+  - name: message_outcomes
+    description: Every Bronze row with one outcome (accepted, quarantined or duplicate).
+    columns:
+      - name: outcome
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [accepted, quarantined, duplicate]}}
+  - name: quarantine
+    description: Rejected rows and their reasons.
+  - name: message_chains
+    description: Links each message to the trade it belongs to.
+    columns:
+      - name: message_id
+        data_tests: [unique, not_null]
+      - name: trade_id
+        data_tests: [not_null]
+  - name: fct_trade_versions
+    description: SCD Type 2 history, one row per trade version.
+    columns:
+      - name: message_id
+        data_tests: [unique, not_null]
+      - name: product_key
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_product'), field: product_key}}
+      - name: valid_from
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+  - name: dim_product
+    description: One row per asset class and product name.
+    columns:
+      - name: product_key
+        data_tests: [unique, not_null]
+  - name: dim_date
+    description: One row per calendar day covered by the data.
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+  - name: rpt_daily_activity
+    description: New trades and lifecycle messages per day, asset class and currency.
+  - name: rpt_restatements
+    description: Notional as first reported against notional as known now, with the causes.
+  - name: rpt_data_quality
+    description: Rule failures per day.
+  - name: rpt_reconciliation
+    description: Row counts from source file to Gold, per file.
+
+unit_tests:
+  - name: correction_of_a_correction_stays_one_trade
+    model: message_chains
+    given:
+      - input: ref('message_outcomes')
+        rows:
+          - {message_id: "1", original_message_id: null, outcome: accepted}
+          - {message_id: "2", original_message_id: "1", outcome: accepted}
+          - {message_id: "3", original_message_id: "2", outcome: accepted}
+          - {message_id: "9", original_message_id: "8", outcome: accepted}
+    expect:
+      rows:
+        - {message_id: "1", trade_id: "1", depth: 0}
+        - {message_id: "2", trade_id: "1", depth: 1}
+        - {message_id: "3", trade_id: "1", depth: 2}
+        - {message_id: "9", trade_id: "8", depth: 0}
+
+  - name: trade_cannot_be_executed_after_its_report_date
+    model: message_outcomes
+    given:
+      - input: ref('stg_messages')
+        format: sql
+        rows: |
+          select
+              message_id, null::varchar as original_message_id, 'NEWT' as action_type,
+              timestamp '2026-01-05 12:00:00' as event_at, executed_at,
+              100 as notional, '100' as notional_raw, null::decimal(30, 4) as quantity,
+              'USD' as currency, null::date as effective_date, null::date as expiration_date,
+              date '2026-01-05' as report_date, timestamp '2026-01-06 01:30:00' as ingested_at,
+              'abc' as file_sha256, 1 as row_number_in_file
+          from (values
+              ('last second of the day', timestamp '2026-01-05 23:59:59'),
+              ('next day', timestamp '2026-01-06 00:00:00'),
+              ('no time given', null)
+          ) as t(message_id, executed_at)
+    expect:
+      rows:
+        - {message_id: last second of the day, outcome: accepted}
+        - {message_id: next day, outcome: quarantined}
+        - {message_id: no time given, outcome: accepted}
