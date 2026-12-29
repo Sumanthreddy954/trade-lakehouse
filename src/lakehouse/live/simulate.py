@@ -40,10 +40,10 @@ def encode(trade: Trade) -> bytes:
     return json.dumps({name: str(value) for name, value in vars(trade).items()}).encode()
 
 
-def _new_trade(rng: random.Random, number: int) -> Trade:
+def _new_trade(rng: random.Random, trade_id: str) -> Trade:
     day = date(2026, 1, 5) + timedelta(days=rng.randrange(5))
     return Trade(
-        trade_id=f"T{number:06}",
+        trade_id=trade_id,
         price=Decimal(rng.randint(900_000, 1_100_000)).scaleb(-4),
         notional=Decimal(rng.randint(1_000_000, 900_000_000)).scaleb(-2),
         currency=rng.choice(["USD", "EUR", "GBP", "INR"]),
@@ -64,7 +64,7 @@ def _change(trade: Trade, name: str) -> Trade:
 
 
 def simulate(trades: int = 200, seed: int = 42, gap_ms: int = 100,
-             rules: Rules | None = None) -> Simulation:
+             rules: Rules | None = None, id_prefix: str = "T") -> Simulation:
     """Every second trade is clean; the others take the scenarios in turn.
 
     Late trades are half a limit too late, and almost late ones have half a limit to spare, so
@@ -76,7 +76,7 @@ def simulate(trades: int = 200, seed: int = 42, gap_ms: int = 100,
     messages, expected, unreadable = [], set(), 0
 
     for number in range(trades):
-        trade = _new_trade(rng, number)
+        trade = _new_trade(rng, f"{id_prefix}{number:06}")
         scenario = SCENARIOS[number // 2 % len(SCENARIOS)] if number % 2 else "clean"
         first, second = rng.sample(SYSTEMS, 2)
         start = number * gap_ms

@@ -205,6 +205,9 @@ def test_reading_the_same_message_again_changes_nothing(feed):
         (payload(direction="HOLD"), "direction must be"),
         (payload(settlement_date="2026-02-30"), "unreadable"),
         (payload(trade_id=" "), "trade_id is empty"),
+        (payload(trade_id="\ud800"), "unreadable"),  # could not be saved
+        (payload(price="1E+9999999"), "price has more than"),  # could not be compared
+        (payload(notional="1.00000000001"), "notional has more than"),
     ],
 )
 def test_unreadable_messages_are_set_aside_with_a_reason(feed, message, reason):

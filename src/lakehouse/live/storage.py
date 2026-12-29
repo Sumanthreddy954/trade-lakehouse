@@ -69,6 +69,14 @@ class SqliteStore:
         self._con.executescript(SCHEMA)
         self.keep_setting("rules", json.dumps(asdict(rules or Rules()), default=str))
 
+    @classmethod
+    def read_only(cls, path: Path) -> "SqliteStore":
+        """For looking at the results while the consumer runs."""
+        store = cls.__new__(cls)
+        store._con = sqlite3.connect(
+            f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=10, isolation_level=None)
+        return store
+
     def close(self) -> None:
         self._con.close()
 
@@ -176,6 +184,12 @@ class SqliteStore:
         for b in breaks:
             self._write("INSERT INTO breaks VALUES (?, ?, ?, ?, ?, ?)", (
                 b.trade_id, b.kind, b.system, b.opened_at, b.resolved_at, json.dumps(b.details)))
+
+    def counts(self) -> tuple[int, int]:
+        """How many breaks are open, and how many are resolved."""
+        total, resolved = self._con.execute(
+            "SELECT count(*), count(resolved_at) FROM breaks").fetchone()
+        return total - resolved, resolved
 
     def breaks(self) -> list[Break]:
         rows = self._con.execute(

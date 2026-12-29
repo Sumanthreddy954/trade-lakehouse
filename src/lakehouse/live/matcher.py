@@ -77,6 +77,10 @@ def _amount(data: dict, name: str) -> Decimal:
         raise BadMessage(f"{name} is not a number: {value!r}") from None
     if not number.is_finite() or number <= 0:
         raise BadMessage(f"{name} must be above zero: {value!r}")
+    # Decimal keeps 28 digits when it calculates. Beyond that a comparison would be rounded, or
+    # fail and stop us at the same message for ever.
+    if number >= Decimal("1e18") or number.as_tuple().exponent < -10:
+        raise BadMessage(f"{name} has more than 18 digits before or 10 after the point")
     return number
 
 
@@ -84,6 +88,7 @@ def _text(data: dict, name: str) -> str:
     value = data[name]
     if not isinstance(value, str) or not value.strip():
         raise BadMessage(f"{name} is empty or not text")
+    value.encode()  # half of a two-part character passes as JSON, but cannot be saved
     return value.strip()
 
 

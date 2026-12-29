@@ -1,0 +1,39 @@
+# Only for the live break detector. The daily pipeline and Airflow do not need it.
+# There is no login, so the port is open to this computer alone.
+name: trade-lakehouse-kafka
+services:
+  kafka:
+    # The digest fixes the exact image, even if the tag is ever moved.
+    image: apache/kafka:4.4.0@sha256:833b867a9585a141da455dc2b57431c65cbccb27f11c91f694444cca9f777e0f
+    ports:
+      - "127.0.0.1:${KAFKA_PORT:-9092}:9092"
+    mem_limit: 1g
+    environment:
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://localhost:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://127.0.0.1:${KAFKA_PORT:-9092}
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS: 1  # we save no position in Kafka, so 50 is a waste
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"  # a mistyped name must fail, not make a topic
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      # Stored data stays under 1 GB. The topics set their own limits (live/broker.py); these
+      # keep Kafka's internal log small and look for old data often enough to matter.
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 5000
+      KAFKA_LOG_INITIAL_TASK_DELAY_MS: 1000  # by default nothing is deleted for 30 s after a start
+      KAFKA_LOG_SEGMENT_DELETE_DELAY_MS: 1000
+      KAFKA_METADATA_LOG_SEGMENT_BYTES: 16777216
+      KAFKA_METADATA_MAX_RETENTION_BYTES: 33554432
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "</dev/tcp/127.0.0.1/9092"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  kafka-data:
