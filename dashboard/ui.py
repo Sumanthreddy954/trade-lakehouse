@@ -15,11 +15,16 @@ CURRENCIES = {"USD": "US dollar", "EUR": "Euro", "GBP": "Pound sterling", "INR":
               "JPY": "Japanese yen"}
 
 
+def build_sample() -> None:
+    _build_sample(transform.code_version())
+
+
 @st.cache_resource(show_spinner="Building the sample data. This happens once and takes about a "
                                 "minute.")
-def build_sample() -> None:
+def _build_sample(code_version: str) -> None:
+    """The online server keeps its files when new code arrives, so an older database must go."""
     paths = Paths.for_source("sample")
-    if not paths.database.exists():
+    if not transform.is_current(paths):
         sample.generate(paths)
         ingest.ingest_all(paths)
         transform.run_dbt(paths)

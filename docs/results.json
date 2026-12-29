@@ -51,7 +51,7 @@
     "longest_s": 1.9
   },
   "tests": {
-    "pytest": 275,
+    "pytest": 277,
     "kafka": 18,
     "dbt": 27
   }
