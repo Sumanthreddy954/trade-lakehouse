@@ -7,6 +7,7 @@ All times are whole milliseconds, stamped by the Kafka broker when it stored the
 
 import json
 from collections.abc import Iterable
+from contextlib import nullcontext
 from dataclasses import dataclass, fields
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -182,6 +183,9 @@ class MemoryStore:
         self.rejected: dict[tuple, str] = {}
         self._copies: dict[str, dict[tuple, Copy]] = {}
         self._breaks: dict[str, list[Break]] = {}
+
+    def transaction(self):
+        return nullcontext()  # nothing here outlives a crash, so there is nothing to protect
 
     def add_copy(self, copy: Copy) -> None:
         held = self._copies.setdefault(copy.trade.trade_id, {})

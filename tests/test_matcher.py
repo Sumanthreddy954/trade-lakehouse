@@ -17,6 +17,7 @@ from lakehouse.live.matcher import (
     parse,
 )
 from lakehouse.live.simulate import SCENARIOS, simulate
+from lakehouse.live.storage import SqliteStore
 
 FRONT, BACK = "front_office", "back_office"
 LIMIT = Rules().time_limit_ms
@@ -33,26 +34,37 @@ def payload(**changes) -> bytes:
 class Feed:
     """Hands messages to a matcher and numbers them as Kafka would."""
 
-    def __init__(self):
-        self.store = MemoryStore()
+    def __init__(self, store=None):
+        self.store = store or MemoryStore()
         self.matcher = Matcher(self.store)
         self.offsets = {FRONT: 0, BACK: 0}
 
     def send(self, system, after=0, **changes):
-        self.matcher.receive(system, 0, self.offsets[system], START + after, payload(**changes))
+        self.receive(system, self.offsets[system], START + after, payload(**changes))
         self.offsets[system] += 1
 
+    def receive(self, system, offset, arrived_at, message):
+        with self.store.transaction():
+            self.matcher.receive(system, 0, offset, arrived_at, message)
+
     def check(self, after):
-        self.matcher.check_missing(START + after)
+        with self.store.transaction():
+            self.matcher.check_missing(START + after)
 
     @property
     def kinds(self):
         return [(b.kind, b.system) for b in self.store.breaks()]
 
 
-@pytest.fixture
-def feed():
-    return Feed()
+@pytest.fixture(params=["memory", "sqlite"])
+def feed(request, tmp_path):
+    """Every rule must hold with both ways of keeping the data."""
+    if request.param == "memory":
+        yield Feed()
+        return
+    store = SqliteStore(tmp_path / "breaks.sqlite")
+    yield Feed(store)
+    store.close()
 
 
 def test_matching_trades_have_no_break(feed):
@@ -175,7 +187,7 @@ def test_conflicting_duplicate_never_replaces_the_first_copy(feed):
 def test_reading_the_same_message_again_changes_nothing(feed):
     feed.send(FRONT)
     before = feed.store.breaks()
-    feed.matcher.receive(FRONT, 0, 0, START, payload())
+    feed.receive(FRONT, 0, START, payload())
     assert feed.store.breaks() == before == []
 
 
@@ -198,7 +210,7 @@ def test_reading_the_same_message_again_changes_nothing(feed):
 def test_unreadable_messages_are_set_aside_with_a_reason(feed, message, reason):
     with pytest.raises(BadMessage, match=reason):
         parse(message)
-    feed.matcher.receive(FRONT, 0, 0, START, message)
+    feed.receive(FRONT, 0, START, message)
     assert reason in feed.store.rejected[FRONT, 0, 0]
     assert feed.kinds == []
 
