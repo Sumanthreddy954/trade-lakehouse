@@ -167,7 +167,7 @@ trades, 129 planted breaks.
   messages flow. The breaks must be the same as in a run without crashes.
 - **Page check.** Every page is opened in a real browser at four screen sizes, light and dark. The
   numbers on the pages are compared with the database.
-- 275 pytest tests, 18 of them with a real Kafka, and 27 dbt checks on each build. GitHub Actions
+- 277 pytest tests, 18 of them with a real Kafka, and 27 dbt checks on each build. GitHub Actions
   runs them on Linux and Windows with Python 3.11, 3.12 and 3.13, and the Kafka tests on Linux.
 
 **Not tested:** Safari, Firefox, a real phone, a screen reader, a power cut, and Kafka being away

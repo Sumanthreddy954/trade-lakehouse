@@ -9,6 +9,7 @@ from html import unescape
 
 import duckdb
 import pytest
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from lakehouse import report, results
@@ -62,6 +63,22 @@ def rows(app, label):
     table = re.search(rf'aria-label="{label}"><table>.*?<tbody>(.*?)</tbody>', html(app), re.S)[1]
     return [[unescape(re.sub(r"<[^>]+>", "", cell)) for cell in re.findall("<td.*?</td>", row)]
             for row in re.findall("<tr>.*?</tr>", table)]
+
+
+def test_a_database_built_by_older_code_is_built_again(folder):
+    """The online server keeps its files when a new version arrives. Version 1 left a database
+    without the tables that version 2 reads."""
+    database = folder / "sample" / "lakehouse.duckdb"
+    with duckdb.connect(str(database)) as con:
+        con.execute("DROP TABLE gold.fct_notional_changes")
+    (folder / "sample" / "built_by.txt").unlink(missing_ok=True)
+    app = open_page("overview")
+    assert not app.error
+    assert "Reported then" in text(app)
+    finished = database.stat().st_mtime_ns
+    st.cache_resource.clear()  # as after a restart
+    assert not open_page("overview").error
+    assert database.stat().st_mtime_ns == finished, "it was built again without a reason"
 
 
 @pytest.mark.parametrize("name", PAGES)
